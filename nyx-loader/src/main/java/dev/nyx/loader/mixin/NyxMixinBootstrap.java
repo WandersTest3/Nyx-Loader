@@ -32,14 +32,34 @@ public final class NyxMixinBootstrap {
     private NyxMixinBootstrap() {
     }
 
-    public static void init(List<FabricModContainer> mods) {
+    private static boolean bootstrapped;
+
+    public static void configureService() {
         System.setProperty("mixin.bootstrapService", MixinServiceNyxBootstrap.class.getName());
         System.setProperty("mixin.service", MixinServiceNyx.class.getName());
+    }
+
+    public static synchronized void bootstrap() {
+        if (bootstrapped) {
+            return;
+        }
+        configureService();
         if (dev.nyx.loader.launch.NyxLaunch.isForge() && System.getProperty("mixin.ignoreRequired") == null) {
             System.setProperty("mixin.ignoreRequired", "true");
-            NyxRuntime.log("Forge is present: Fabric mixins that conflict with Forge are skipped instead of crashing");
+            NyxRuntime.log("Forge is present: mixins that conflict with Forge are skipped instead of crashing");
         }
         MixinBootstrap.init();
+        bootstrapped = true;
+        try {
+            Class.forName("com.llamalad7.mixinextras.MixinExtrasBootstrap", true,
+                    dev.nyx.loader.launch.NyxLaunch.gameClassLoader()).getMethod("init").invoke(null);
+        } catch (Throwable error) {
+            NyxRuntime.log("MixinExtras could not start early: " + error);
+        }
+    }
+
+    public static void init(List<FabricModContainer> mods) {
+        bootstrap();
         Map<String, FabricModContainer> configToMod = new HashMap<>();
         int count = 0;
         for (FabricModContainer mod : mods) {
@@ -76,6 +96,9 @@ public final class NyxMixinBootstrap {
                 }
             }
         }
+        if (dev.nyx.loader.launch.NyxLaunch.isForge()) {
+            dev.nyx.loader.forge.ForgeMixins.registerEarly();
+        }
         for (Config raw : Mixins.getConfigs()) {
             IMixinConfig config = raw.getConfig();
             FabricModContainer mod = configToMod.get(raw.getName());
@@ -88,12 +111,23 @@ public final class NyxMixinBootstrap {
             if (nyxMod != null) {
                 config.decorate(FabricUtil.KEY_MOD_ID, nyxMod);
                 config.decorate(FabricUtil.KEY_COMPATIBILITY, FabricUtil.COMPATIBILITY_LATEST);
+                continue;
+            }
+            if (dev.nyx.loader.launch.NyxLaunch.isForge()) {
+                dev.nyx.loader.forge.ForgeMixins.decorateUnknown(raw);
             }
         }
         try {
             Method gotoPhase = MixinEnvironment.class.getDeclaredMethod("gotoPhase", MixinEnvironment.Phase.class);
             gotoPhase.setAccessible(true);
+            boolean forge = dev.nyx.loader.launch.NyxLaunch.isForge();
+            if (forge) {
+                dev.nyx.loader.forge.ForgeMixins.selectPhase(MixinEnvironment.Phase.PREINIT, true);
+            }
             gotoPhase.invoke(null, MixinEnvironment.Phase.INIT);
+            if (forge) {
+                dev.nyx.loader.forge.ForgeMixins.selectPhase(MixinEnvironment.Phase.INIT, false);
+            }
             gotoPhase.invoke(null, MixinEnvironment.Phase.DEFAULT);
         } catch (ReflectiveOperationException error) {
             throw new RuntimeException("Could not start Mixin", error);

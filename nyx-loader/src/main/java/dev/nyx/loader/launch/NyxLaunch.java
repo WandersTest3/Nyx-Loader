@@ -126,6 +126,28 @@ public final class NyxLaunch {
         return result;
     }
 
+    private static final java.util.Set<String> MIXIN_PACKAGES = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    private static final java.util.regex.Pattern PACKAGE = java.util.regex.Pattern.compile("\"package\"\\s*:\\s*\"([^\"]+)\"");
+
+    public static void noteMixinConfig(String json) {
+        java.util.regex.Matcher matcher = PACKAGE.matcher(json);
+        if (matcher.find()) {
+            String pkg = matcher.group(1).trim();
+            if (!pkg.isEmpty()) {
+                MIXIN_PACKAGES.add(pkg.endsWith(".") ? pkg : pkg + ".");
+            }
+        }
+    }
+
+    public static boolean isMixinClass(String name) {
+        for (String pkg : MIXIN_PACKAGES) {
+            if (name.startsWith(pkg)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public static IMixinTransformer mixinTransformer() {
         return mixinTransformer;
     }

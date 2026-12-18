@@ -43,11 +43,9 @@ public final class Modrinth {
         public final long downloads;
         public final String iconUrl;
         public final List<String> loaders;
-        public final String site;
 
         public Project(String id, String slug, String title, String author, String description, long downloads,
-                String iconUrl, List<String> loaders, String site) {
-            this.site = site;
+                String iconUrl, List<String> loaders) {
             this.id = id;
             this.slug = slug;
             this.title = title;
@@ -133,7 +131,7 @@ public final class Modrinth {
             }
             projects.add(new Project(string(map.get("project_id")), string(map.get("slug")),
                     string(map.get("title")), string(map.get("author")), string(map.get("description")),
-                    number(map.get("downloads")), string(map.get("icon_url")), found, "modrinth"));
+                    number(map.get("downloads")), string(map.get("icon_url")), found));
         }
         return new Page(projects, (int) number(root.get("total_hits")));
     }

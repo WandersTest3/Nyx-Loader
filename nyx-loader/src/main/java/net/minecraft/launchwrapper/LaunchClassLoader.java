@@ -56,6 +56,9 @@ public class LaunchClassLoader extends URLClassLoader implements GameLoader {
         addClassLoaderExclusion("net.fabricmc.loader.");
         addClassLoaderExclusion("org.spongepowered.asm.");
         addClassLoaderExclusion("org.objectweb.asm.");
+        addClassLoaderExclusion("com.gtnewhorizon.gtnhmixins.");
+        addClassLoaderExclusion("io.github.tox1cozz.mixinbooterlegacy.");
+        addClassLoaderExclusion("ru.timeconqueror.spongemixins.");
         addTransformerExclusion("javax.");
         addTransformerExclusion("argo.");
         addTransformerExclusion("com.google.common.");
@@ -215,6 +218,14 @@ public class LaunchClassLoader extends URLClassLoader implements GameLoader {
                 invalidClasses.add(name);
                 if (error instanceof LinkageError || error instanceof RuntimeException) {
                     LogWrapper.log(org.apache.logging.log4j.Level.TRACE, error, "Exception encountered attempting classloading of %s", name);
+                    Throwable root = error;
+                    while (root.getCause() != null && root.getCause() != root) {
+                        root = root.getCause();
+                    }
+                    dev.nyx.loader.NyxRuntime.log("Could not load class " + name + ": " + root);
+                    if (Boolean.getBoolean("nyx.traceClassFailures")) {
+                        error.printStackTrace(System.out);
+                    }
                 }
                 throw new ClassNotFoundException(name, error);
             }
@@ -244,21 +255,44 @@ public class LaunchClassLoader extends URLClassLoader implements GameLoader {
         }
     }
 
+    private static final java.util.Set<String> MIXIN_EXCLUDED = new java.util.HashSet<>(java.util.Arrays.asList(
+            "cpw.mods.fml.common.asm.transformers.EventSubscriptionTransformer",
+            "cpw.mods.fml.common.asm.transformers.TerminalTransformer"));
+
+    private static boolean trustedForMixin(String type) {
+        return type.startsWith("cpw.mods.fml.common.asm.") || type.startsWith("net.minecraftforge.")
+                || type.startsWith("codechicken.core.asm.") || type.startsWith("codechicken.lib.asm.");
+    }
+
     private byte[] runTransformers(String name, String transformedName, byte[] basicClass, boolean withMixin) {
         byte[] bytes = NyxLaunch.preTransform(name, transformedName, basicClass);
-        boolean forMixinOnly = !withMixin && !transformedName.startsWith("net.minecraft.") && name.indexOf('.') >= 0;
-        if (!forMixinOnly) {
+        if (withMixin) {
             for (IClassTransformer transformer : transformers) {
                 bytes = transformer.transform(name, transformedName, bytes);
             }
+            return NyxLaunch.postTransform(transformedName, bytes, true);
         }
-        return NyxLaunch.postTransform(transformedName, bytes, withMixin);
+        boolean minecraft = transformedName.startsWith("net.minecraft.") || name.indexOf('.') < 0;
+        if (minecraft || !NyxLaunch.isMixinClass(transformedName)) {
+            for (IClassTransformer transformer : transformers) {
+                String type = transformer.getClass().getName();
+                if (MIXIN_EXCLUDED.contains(type) || !minecraft && !trustedForMixin(type)) {
+                    continue;
+                }
+                bytes = transformer.transform(name, transformedName, bytes);
+            }
+        }
+        return NyxLaunch.postTransform(transformedName, bytes, false);
     }
 
     @Override
     public void addURL(URL url) {
         super.addURL(url);
-        sources.add(url);
+        synchronized (sources) {
+            if (!sources.contains(url)) {
+                sources.add(url);
+            }
+        }
     }
 
     public List<URL> getSources() {

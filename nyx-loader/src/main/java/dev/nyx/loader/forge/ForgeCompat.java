@@ -61,6 +61,7 @@ public final class ForgeCompat {
             NyxRuntime.log("Could not open JDK packages: " + error);
         }
         definePatchedTweaker();
+        definePatchedInApp("cpw.mods.fml.relauncher.FileListHelper");
         definePatchedInApp("cpw.mods.fml.relauncher.CoreModManager");
     }
 
@@ -154,9 +155,13 @@ public final class ForgeCompat {
         }
         java.io.File jar = file;
         boolean mixin = tweakClass != null && tweakClass.startsWith("org.spongepowered.asm.launch.");
-        if (fabric || mixin) {
+        if (fabric) {
             NyxRuntime.log("Ignoring tweaker " + tweakClass + " from " + (jar == null ? "?" : jar.getName())
-                    + (fabric ? " (loaded as a Fabric mod by Nyx)" : " (Mixin is provided by Nyx)"));
+                    + " (loaded as a Fabric mod by Nyx)");
+            return true;
+        }
+        if (mixin) {
+            ForgeMixins.acceptTweak(jar);
             return true;
         }
         return false;

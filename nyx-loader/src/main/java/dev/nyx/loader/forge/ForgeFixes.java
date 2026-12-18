@@ -65,6 +65,13 @@ public final class ForgeFixes {
         } else if (!name.startsWith("org/objectweb/asm/") && contains(bytes, ASM_MARKER)) {
             bytes = upgradeAsmApi(name, bytes);
         }
+        if (!name.startsWith("dev/nyx/") && !name.startsWith("org/spongepowered/")) {
+            bytes = remapLegacyMixinLibraries(bytes);
+            if (!name.startsWith("org/objectweb/asm/") && !name.startsWith("com/llamalad7/")
+                    && contains(bytes, CLASS_WRITER)) {
+                bytes = useGameClassWriter(bytes);
+            }
+        }
         if (!name.startsWith("dev/nyx/") && contains(bytes, DECLARED_FIELD)) {
             bytes = redirectDeclaredField(bytes);
         }
@@ -79,6 +86,12 @@ public final class ForgeFixes {
         }
         if ("cpw/mods/fml/relauncher/CoreModManager".equals(name)) {
             return guardCascadingTweak(bytes);
+        }
+        if ("cpw/mods/fml/relauncher/FileListHelper".equals(name)) {
+            return filterFileList(bytes);
+        }
+        if ("cpw/mods/fml/common/LoadController".equals(name)) {
+            return hookLoadController(bytes);
         }
         if ("cpw/mods/fml/common/discovery/asm/ASMModParser".equals(name)) {
             return fixSuperTypeNull(bytes);
@@ -179,6 +192,103 @@ public final class ForgeFixes {
             return bytes;
         }
         ClassWriter writer = new ClassWriter(0);
+        node.accept(writer);
+        return writer.toByteArray();
+    }
+
+    private static final byte[] LEGACY_MIXIN_ASM = "org/spongepowered/asm/lib/".getBytes(java.nio.charset.StandardCharsets.ISO_8859_1);
+    private static final byte[] LEGACY_MIXIN_LIBRARIES = "org/spongepowered/libraries/".getBytes(java.nio.charset.StandardCharsets.ISO_8859_1);
+
+    public static byte[] remapLegacyMixinLibraries(byte[] bytes) {
+        if (bytes == null || !contains(bytes, LEGACY_MIXIN_ASM) && !contains(bytes, LEGACY_MIXIN_LIBRARIES)) {
+            return bytes;
+        }
+        ClassWriter writer = new ClassWriter(0);
+        new ClassReader(bytes).accept(new org.objectweb.asm.commons.ClassRemapper(writer, new org.objectweb.asm.commons.Remapper() {
+            @Override
+            public String map(String internalName) {
+                if (internalName.startsWith("org/spongepowered/asm/lib/")) {
+                    return "org/objectweb/asm/" + internalName.substring(26);
+                }
+                if (internalName.startsWith("org/spongepowered/libraries/")) {
+                    return internalName.substring(28);
+                }
+                return internalName;
+            }
+        }), 0);
+        return writer.toByteArray();
+    }
+
+    private static final byte[] CLASS_WRITER = "org/objectweb/asm/ClassWriter".getBytes(java.nio.charset.StandardCharsets.ISO_8859_1);
+
+    private static byte[] useGameClassWriter(byte[] bytes) {
+        ClassNode node = new ClassNode();
+        new ClassReader(bytes).accept(node, 0);
+        boolean changed = false;
+        for (MethodNode method : node.methods) {
+            for (org.objectweb.asm.tree.AbstractInsnNode insn : method.instructions.toArray()) {
+                if (insn instanceof TypeInsnNode && insn.getOpcode() == Opcodes.NEW
+                        && "org/objectweb/asm/ClassWriter".equals(((TypeInsnNode) insn).desc)) {
+                    ((TypeInsnNode) insn).desc = "dev/nyx/loader/forge/GameClassWriter";
+                    changed = true;
+                } else if (insn instanceof MethodInsnNode && insn.getOpcode() == Opcodes.INVOKESPECIAL
+                        && "org/objectweb/asm/ClassWriter".equals(((MethodInsnNode) insn).owner)
+                        && "<init>".equals(((MethodInsnNode) insn).name)
+                        && !"org/objectweb/asm/ClassWriter".equals(node.superName)
+                        && ("(I)V".equals(((MethodInsnNode) insn).desc)
+                                || "(Lorg/objectweb/asm/ClassReader;I)V".equals(((MethodInsnNode) insn).desc))) {
+                    ((MethodInsnNode) insn).owner = "dev/nyx/loader/forge/GameClassWriter";
+                    changed = true;
+                }
+            }
+        }
+        if (!changed) {
+            return bytes;
+        }
+        ClassWriter writer = new ClassWriter(0);
+        node.accept(writer);
+        return writer.toByteArray();
+    }
+
+    private static byte[] filterFileList(byte[] bytes) {
+        ClassNode node = new ClassNode();
+        new ClassReader(bytes).accept(node, 0);
+        for (MethodNode method : node.methods) {
+            if ("sortFileList".equals(method.name) && "([Ljava/io/File;)[Ljava/io/File;".equals(method.desc)) {
+                InsnList list = new InsnList();
+                list.add(new VarInsnNode(Opcodes.ALOAD, 0));
+                list.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "dev/nyx/loader/forge/ForgeMixins", "filterProvided",
+                        "([Ljava/io/File;)[Ljava/io/File;", false));
+                list.add(new VarInsnNode(Opcodes.ASTORE, 0));
+                method.instructions.insert(list);
+            }
+        }
+        ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        node.accept(writer);
+        return writer.toByteArray();
+    }
+
+    private static byte[] hookLoadController(byte[] bytes) {
+        ClassNode node = new ClassNode();
+        new ClassReader(bytes).accept(node, 0);
+        boolean changed = false;
+        for (MethodNode method : node.methods) {
+            if ("distributeStateMessage".equals(method.name)
+                    && "(Lcpw/mods/fml/common/LoaderState;[Ljava/lang/Object;)V".equals(method.desc)) {
+                InsnList list = new InsnList();
+                list.add(new VarInsnNode(Opcodes.ALOAD, 1));
+                list.add(new VarInsnNode(Opcodes.ALOAD, 2));
+                list.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "dev/nyx/loader/forge/ForgeMixins", "beforeState",
+                        "(Ljava/lang/Object;[Ljava/lang/Object;)V", false));
+                method.instructions.insert(list);
+                changed = true;
+            }
+        }
+        if (!changed) {
+            NyxRuntime.log("LoadController hook not applied: late mixins of Forge mods are disabled");
+            return bytes;
+        }
+        ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_MAXS);
         node.accept(writer);
         return writer.toByteArray();
     }

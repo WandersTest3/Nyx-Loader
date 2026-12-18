@@ -89,6 +89,7 @@ public final class NyxMain {
     }
 
     private static void run(String[] args) throws Throwable {
+        NyxMixinBootstrap.configureService();
         File gameDir = new File(option(args, "--gameDir", "."));
         NyxRuntime.setGameDirectory(gameDir);
         boolean forge = ClassLoader.getSystemResource(FML_TWEAKER.replace('.', '/') + ".class") != null
@@ -229,6 +230,7 @@ public final class NyxMain {
         List<String> argumentList = new ArrayList<>();
         Launch.blackboard.put("TweakClasses", tweakClassNames);
         Launch.blackboard.put("ArgumentList", argumentList);
+        NyxMixinBootstrap.bootstrap();
         Set<String> allTweakerNames = new HashSet<>();
         List<ITweaker> allTweakers = new ArrayList<>();
         List<ITweaker> tweakers = new ArrayList<>();
@@ -261,6 +263,7 @@ public final class NyxMain {
             argumentList.addAll(Arrays.asList(tweaker.getLaunchArguments()));
         }
 
+        dev.nyx.loader.forge.ForgeMixins.setTweakers(allTweakerNames);
         startMixinAndPreLaunch(fabricLoader);
 
         List<String> transformerNames = new ArrayList<>();

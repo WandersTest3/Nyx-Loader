@@ -129,17 +129,24 @@ public class MixinServiceNyx implements IMixinService, IClassProvider, IClassByt
     @Override
     public InputStream getResourceAsStream(String name) {
         InputStream input = NyxLaunch.gameClassLoader().getResourceAsStream(name);
-        if (input == null || NyxLaunch.names().isIdentity() || !name.endsWith(".json")) {
+        if (input == null || !name.endsWith(".json")) {
             return input;
         }
         try (InputStream source = input) {
             String text = new String(source.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+            if (text.contains("\"package\"")) {
+                NyxLaunch.noteMixinConfig(text);
+            }
+            if (NyxLaunch.names().isIdentity()) {
+                return new java.io.ByteArrayInputStream(text.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            }
             if (text.contains("\"mappings\"")) {
                 text = NyxLaunch.names().remapString(text);
             } else if (NyxLaunch.isForge() && text.contains("\"package\"")) {
                 text = text.replaceAll("\"required\"\\s*:\\s*true", "\"required\": false")
                         .replaceAll("\"defaultRequire\"\\s*:\\s*\\d+", "\"defaultRequire\": 0");
                 text = ForgeMixinFilter.filter(name, text);
+                text = dev.nyx.loader.forge.ForgeMixins.applyOverride(name, text);
             }
             return new java.io.ByteArrayInputStream(text.getBytes(java.nio.charset.StandardCharsets.UTF_8));
         } catch (IOException error) {
@@ -203,6 +210,9 @@ public class MixinServiceNyx implements IMixinService, IClassProvider, IClassByt
         byte[] bytes = NyxLaunch.getClassBytes(name.replace('/', '.'), runTransformers);
         if (bytes == null) {
             throw new ClassNotFoundException(name);
+        }
+        if (NyxLaunch.isForge()) {
+            bytes = dev.nyx.loader.forge.ForgeFixes.remapLegacyMixinLibraries(bytes);
         }
         ClassNode node = new ClassNode();
         new ClassReader(bytes).accept(node, readerFlags);

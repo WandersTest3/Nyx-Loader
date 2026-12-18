@@ -3,7 +3,6 @@ package dev.nyx.mc171;
 import dev.nyx.loader.HotLoader;
 import dev.nyx.loader.NyxRuntime;
 import dev.nyx.loader.launch.NyxLaunch;
-import dev.nyx.loader.modrinth.CurseForge;
 import dev.nyx.loader.modrinth.Modrinth;
 import dev.nyx.loader.modrinth.RichText;
 import java.io.File;
@@ -45,10 +44,8 @@ public class NyxDownloadScreen extends class_388 {
     private final boolean packs;
     private final Map<String, Detail> details = new java.util.concurrent.ConcurrentHashMap<String, Detail>();
     private boolean installedPack;
-    private int site;
     private String tipLabel;
     private int tipX;
-    private String keyMessage;
     private final StringBuilder query = new StringBuilder();
     private final List<Modrinth.Project> results = Collections.synchronizedList(new ArrayList<Modrinth.Project>());
 
@@ -82,11 +79,7 @@ public class NyxDownloadScreen extends class_388 {
     }
 
     private static String key(Modrinth.Project project) {
-        return project.site + ":" + project.id;
-    }
-
-    private boolean needsKey() {
-        return site == 1 && !CurseForge.hasKey();
+        return project.id;
     }
 
     private void leave() {
@@ -135,19 +128,11 @@ public class NyxDownloadScreen extends class_388 {
             selected = null;
             listScroll = 0;
         }
-        final int source = site;
-        if (source == 1 && !CurseForge.hasKey()) {
-            searching = false;
-            total = 0;
-            listStatus = Lang.t("dl_cf_nokey");
-            return;
-        }
         searching = true;
         listStatus = Lang.t("dl_searching");
         Thread thread = new Thread(() -> {
             try {
-                Modrinth.Page page = source == 1 ? CurseForge.search(text, loaders, offset, PAGE, packs)
-                        : Modrinth.search(text, loaders, offset, PAGE, packs);
+                Modrinth.Page page = Modrinth.search(text, loaders, offset, PAGE, packs);
                 if (token != generation) {
                     return;
                 }
@@ -186,9 +171,6 @@ public class NyxDownloadScreen extends class_388 {
         drawList(font, mouseX, mouseY);
         drawDetails(font, mouseX, mouseY);
         button(font, Lang.t("dl_back"), listX, buttonY, listW, true, mouseX, mouseY);
-        if (needsKey()) {
-            button(font, Lang.t("dl_cf_paste"), rightX, buttonY, rightW, true, mouseX, mouseY);
-        }
         drawTip(font);
     }
 
@@ -232,15 +214,6 @@ public class NyxDownloadScreen extends class_388 {
             int caretX = listX + 5 + Math.min(font.method_954(shown), searchW - 14);
             Gfx.rect(caretX, textY + 8, 5, 1, 0xFFFFFFFF);
         }
-        int siteX = siteButtonX();
-        boolean siteHover = in(mouseX, mouseY, siteX, SEARCH_Y, SEARCH_H, SEARCH_H);
-        Gfx.button(siteX, SEARCH_Y, SEARCH_H, SEARCH_H, siteHover, true);
-        String mark = site == 1 ? "CF" : "MR";
-        text(font, mark, siteX + (SEARCH_H - font.method_954(mark)) / 2, SEARCH_Y + 5, site == 1 ? 0xFFFF9A55 : 0xFF55DD88);
-        if (siteHover) {
-            tipLabel = Lang.t(site == 1 ? "dl_site_curseforge" : "dl_site_modrinth");
-            tipX = siteX;
-        }
         if (!packs) {
             int filterX = filterButtonX();
             boolean hover = in(mouseX, mouseY, filterX, SEARCH_Y, SEARCH_H, SEARCH_H);
@@ -262,15 +235,11 @@ public class NyxDownloadScreen extends class_388 {
     }
 
     private int searchWidth() {
-        return listW - (packs ? 1 : 2) * (SEARCH_H + 4);
-    }
-
-    private int siteButtonX() {
-        return listX + searchWidth() + 4;
+        return listW - (packs ? 0 : SEARCH_H + 4);
     }
 
     private int filterButtonX() {
-        return siteButtonX() + SEARCH_H + 4;
+        return listX + searchWidth() + 4;
     }
 
     private boolean hasMore() {
@@ -376,7 +345,7 @@ public class NyxDownloadScreen extends class_388 {
     private void drawDetails(class_370 font, int mouseX, int mouseY) {
         Modrinth.Project project = selected;
         if (project == null) {
-            String hint = Lang.t(needsKey() ? "dl_cf_hint" : "dl_hint");
+            String hint = Lang.t("dl_hint");
             List<?> lines = font.method_971(hint, rightW - 6);
             int y = LIST_TOP;
             for (Object line : lines) {
@@ -426,8 +395,7 @@ public class NyxDownloadScreen extends class_388 {
         }
         y += 6;
         y = drawRich(font, project, y, top, listBottom);
-        text(font, (project.site.equals("curseforge") ? "curseforge.com/minecraft/" + (packs ? "texture-packs/" : "mc-mods/")
-                : "modrinth.com/" + (packs ? "resourcepack/" : "mod/")) + project.slug, rightX + 3, y, 0xFF707070);
+        text(font, "modrinth.com/" + (packs ? "resourcepack/" : "mod/") + project.slug, rightX + 3, y, 0xFF707070);
         y += 12;
         detailScroll = Math.max(0, Math.min(detailScroll, Math.max(0, y - start - viewH)));
         Gfx.noScissor();
@@ -513,8 +481,7 @@ public class NyxDownloadScreen extends class_388 {
         details.put(id, detail);
         Thread thread = new Thread(() -> {
             try {
-                Modrinth.Details loaded = project.site.equals("curseforge") ? CurseForge.details(project.id)
-                        : Modrinth.details(project.id);
+                Modrinth.Details loaded = Modrinth.details(project.id);
                 detail.gallery = loaded.gallery;
                 detail.blocks = RichText.parse(loaded.body);
             } catch (Throwable error) {
@@ -559,11 +526,6 @@ public class NyxDownloadScreen extends class_388 {
             return;
         }
         layout();
-        if (in(mouseX, mouseY, siteButtonX(), SEARCH_Y, SEARCH_H, SEARCH_H)) {
-            site = 1 - site;
-            search(false);
-            return;
-        }
         if (!packs && in(mouseX, mouseY, filterButtonX(), SEARCH_Y, SEARCH_H, SEARCH_H)) {
             filter = NyxLaunch.isForge() ? (filter + 1) % 3 : filter == 0 ? 2 : 0;
             search(false);
@@ -571,10 +533,6 @@ public class NyxDownloadScreen extends class_388 {
         }
         if (in(mouseX, mouseY, listX, buttonY, listW, BUTTON_H)) {
             leave();
-            return;
-        }
-        if (needsKey() && in(mouseX, mouseY, rightX, buttonY, rightW, BUTTON_H)) {
-            pasteKey();
             return;
         }
         Modrinth.Project project = selected;
@@ -640,21 +598,6 @@ public class NyxDownloadScreen extends class_388 {
         }
     }
 
-    private void pasteKey() {
-        try {
-            String clip = org.lwjgl.Sys.getClipboard();
-            if (clip == null || clip.trim().isEmpty()) {
-                listStatus = Lang.t("dl_cf_empty");
-                return;
-            }
-            CurseForge.setKey(clip.trim());
-            listStatus = Lang.t("dl_cf_saved");
-            search(false);
-        } catch (Throwable error) {
-            listStatus = Lang.t("dl_error") + error.getMessage();
-        }
-    }
-
     private static void state(Modrinth.Project project, String text) {
         synchronized (STATES) {
             STATES.put(key(project), text);
@@ -662,8 +605,7 @@ public class NyxDownloadScreen extends class_388 {
     }
 
     private Modrinth.Version best(Modrinth.Project project, String id, List<String> loaders) throws java.io.IOException {
-        return project.site.equals("curseforge") ? CurseForge.bestVersion(id, loaders, packs)
-                : Modrinth.bestVersion(id, loaders, packs);
+        return Modrinth.bestVersion(id, loaders, packs);
     }
 
     private void install(Modrinth.Project project) {
@@ -672,7 +614,6 @@ public class NyxDownloadScreen extends class_388 {
         if (loaders.isEmpty()) {
             loaders.addAll(loaders());
         }
-        final boolean curse = project.site.equals("curseforge");
         state(project, Lang.t("dl_resolving"));
         Thread thread = new Thread(() -> {
             try {
@@ -685,8 +626,7 @@ public class NyxDownloadScreen extends class_388 {
                 List<File> downloaded = new ArrayList<File>();
                 if (!packs) {
                     for (String[] dependency : version.requiredDependencies) {
-                        Modrinth.Version required = curse ? best(project, dependency[0], loaders)
-                                : dependency[1] != null ? Modrinth.versionById(dependency[1])
+                        Modrinth.Version required = dependency[1] != null ? Modrinth.versionById(dependency[1])
                                 : dependency[0] != null ? Modrinth.bestVersion(dependency[0], loaders) : null;
                         if (required == null || new File(target, required.file.filename).isFile()) {
                             continue;
