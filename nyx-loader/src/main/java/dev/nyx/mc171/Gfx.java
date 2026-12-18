@@ -133,7 +133,7 @@ public final class Gfx {
             InputStream input = openIcon(mod);
             if (input != null) {
                 try {
-                    id = upload(ImageIO.read(input));
+                    id = upload(readImage(input.readAllBytes()));
                 } finally {
                     input.close();
                 }
@@ -163,7 +163,6 @@ public final class Gfx {
         if (url == null || url.isEmpty()) {
             return defaultIcon();
         }
-        webp();
         Integer cached = REMOTE.get(url);
         if (cached != null) {
             return cached.intValue() < 0 ? defaultIcon() : cached.intValue();
@@ -179,7 +178,7 @@ public final class Gfx {
                 BufferedImage decoded = null;
                 try {
                     byte[] data = dev.nyx.loader.modrinth.Modrinth.fetchBytes(url, 1024 * 1024);
-                    decoded = shrink(ImageIO.read(new java.io.ByteArrayInputStream(data)), 64);
+                    decoded = shrink(readImage(data), 64);
                 } catch (Throwable error) {
                     decoded = null;
                 }
@@ -193,20 +192,11 @@ public final class Gfx {
         return defaultIcon();
     }
 
-    private static boolean webpDone;
-
-    private static synchronized void webp() {
-        if (webpDone) {
-            return;
+    static BufferedImage readImage(byte[] data) throws java.io.IOException {
+        if (dev.nyx.loader.webp.WebP.isWebP(data)) {
+            return dev.nyx.loader.webp.WebP.decode(data);
         }
-        webpDone = true;
-        try {
-            Class<?> type = Class.forName("com.twelvemonkeys.imageio.plugins.webp.WebPImageReaderSpi");
-            javax.imageio.spi.IIORegistry.getDefaultInstance()
-                    .registerServiceProvider((javax.imageio.spi.ImageReaderSpi) type.getDeclaredConstructor().newInstance());
-        } catch (Throwable error) {
-            NyxRuntime.log("WebP decoder unavailable: " + error);
-        }
+        return ImageIO.read(new java.io.ByteArrayInputStream(data));
     }
 
     private static final Map<String, int[]> IMAGES = new java.util.concurrent.ConcurrentHashMap<String, int[]>();
@@ -227,12 +217,11 @@ public final class Gfx {
             return entry;
         }
         if (IMAGE_LOADING.add(url)) {
-            webp();
             ICON_LOADER.execute(() -> {
                 BufferedImage decoded = null;
                 try {
                     byte[] data = dev.nyx.loader.modrinth.Modrinth.fetchBytes(url, 8 * 1024 * 1024);
-                    decoded = fit(ImageIO.read(new java.io.ByteArrayInputStream(data)), 512);
+                    decoded = fit(readImage(data), 512);
                 } catch (Throwable error) {
                     NyxRuntime.log("Could not load image " + url + ": " + error);
                 }
@@ -336,7 +325,7 @@ public final class Gfx {
             InputStream input = Gfx.class.getResourceAsStream(DEFAULT_ICON);
             if (input != null) {
                 try {
-                    id = upload(ImageIO.read(input));
+                    id = upload(readImage(input.readAllBytes()));
                 } finally {
                     input.close();
                 }

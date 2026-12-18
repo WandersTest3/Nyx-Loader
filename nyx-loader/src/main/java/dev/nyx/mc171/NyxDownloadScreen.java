@@ -608,6 +608,22 @@ public class NyxDownloadScreen extends class_388 {
         return Modrinth.bestVersion(id, loaders, packs);
     }
 
+    private static final java.util.Set<String> PROVIDED_PROJECTS = new java.util.HashSet<String>(
+            java.util.Arrays.asList("ghjoiQAl", "8nh1ehhB", "lCPiV9SO"));
+    private static final String[] PROVIDED_FILES = {
+        "legacy-fabric-api", "+unimixins", "unimixins", "gtnhmixins", "spongemixins", "mixinbooterlegacy"
+    };
+
+    private static boolean providedByNyx(String filename) {
+        String name = filename.toLowerCase(java.util.Locale.ROOT);
+        for (String prefix : PROVIDED_FILES) {
+            if (name.startsWith(prefix)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private void install(Modrinth.Project project) {
         final List<String> loaders = new ArrayList<String>(loaders());
         loaders.retainAll(project.loaders.isEmpty() ? loaders : project.loaders);
@@ -626,9 +642,13 @@ public class NyxDownloadScreen extends class_388 {
                 List<File> downloaded = new ArrayList<File>();
                 if (!packs) {
                     for (String[] dependency : version.requiredDependencies) {
+                        if (dependency[0] != null && PROVIDED_PROJECTS.contains(dependency[0])) {
+                            continue;
+                        }
                         Modrinth.Version required = dependency[1] != null ? Modrinth.versionById(dependency[1])
                                 : dependency[0] != null ? Modrinth.bestVersion(dependency[0], loaders) : null;
-                        if (required == null || new File(target, required.file.filename).isFile()) {
+                        if (required == null || providedByNyx(required.file.filename)
+                                || new File(target, required.file.filename).isFile()) {
                             continue;
                         }
                         state(project, Lang.t("dl_dependency") + " " + required.file.filename + "...");

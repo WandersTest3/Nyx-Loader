@@ -4,7 +4,7 @@
 
 Mod loader client-side para Minecraft Java Edition. Em desenvolvimento.
 
-**Versão atual: 0.0.12**: Minecraft **1.7.10**, **Java 21**, mods **Forge** e mods **Fabric** (Legacy Fabric) juntos, além dos mods do Nyx.
+**Versão atual: 0.0.13**: Minecraft **1.7.10**, **Java 21**, mods **Forge** e mods **Fabric** (Legacy Fabric) juntos, além dos mods do Nyx.
 
 ## Como funciona
 
@@ -27,17 +27,26 @@ Desde a 0.0.10, quando o Forge 1.7.10 (10.13.4.1614) está nas bibliotecas, o Ny
 - Correções aplicadas ao Forge durante o carregamento: sem `SecurityManager` (removido do Java 21), `EnumHelper` e object holders via `Unsafe`/MethodHandles, Pack200 do Commons Compress para os binpatches, adaptadores `RemappingClassAdapter`/`RemappingMethodAdapter` para o ASM 9, visitantes ASM5 promovidos para ASM9, emulação de `Field.modifiers` para mods antigos e campos `static final` do Minecraft liberados para reflexão.
 - Com o Forge, o jogo usa os nomes SRG/MCP do Forge. Classes dos mods Fabric (e do próprio Nyx) são convertidas de intermediary para SRG ao carregar, incluindo strings de anotações e constantes, refmaps do Mixin e access wideners.
 - Mixins Fabric que não encaixam no código alterado pelo Forge não derrubam o jogo: o injetor é ignorado e o handler não usado é removido. A lista `config/nyx/forge-disabled-mixins.txt` desliga mixins específicos.
-- Módulos da Legacy Fabric API que substituem registros e rede (registry-sync, block, item, entity, biome, effect, enchantment, command, networking) não são carregados com o Forge, porque o FML já controla IDs e pacotes. Mods Fabric que dependem deles mostram o motivo no log.
+- A Legacy Fabric API é do próprio Nyx (ver 0.0.13) e funciona igual com e sem Forge. Módulos do jar oficial que substituem registros (registry-sync, block, item, entity, biome, effect, enchantment) não existem no Nyx; mods Fabric que dependem deles mostram o motivo no log.
 - Sem o Forge nas bibliotecas, o Nyx volta ao modo só Fabric da 0.0.4 e avisa no log quando encontra um mod Forge.
 - O ModMenu lista mods Forge (tag verde), Fabric (laranja) e Nyx (azul).
 - Na primeira execução com Forge, o Nyx cria `config/splash.properties` com `enabled=false`, porque a tela de splash do Forge costuma travar em launchers Android.
 
+## Novidades da 0.0.13
+
+- **CurseForge removido**: a tela de download, o botão Atualizar e a tela de texturas usam só o Modrinth. A chave `nyx/curseforge.key` não é mais lida.
+- **Mixin para mods Forge sem UniMixins**: o Nyx aplica sozinho os mixins dos mods Forge (manifesto `MixinConfigs`/`MixinConnector`, coremods com `IEarlyMixinLoader` e `@LateMixin`). As APIs do GTNHMixins, MixinBooterLegacy, SpongeMixins e os builders da UniMixins estão dentro do Nyx, e o FML vê os mods `unimixins`, `gtnhmixins`, `spongemixins`, `mixinbooterlegacy` e `mixinextras` como presentes. Jars da UniMixins, GTNHMixins, SpongeMixins e MixinBooterLegacy colocados em `mods/` são ignorados. Classes que usam o ASM realocado (`org.spongepowered.asm.lib`) são convertidas para o ASM normal.
+- **Legacy Fabric API nativa**: o Nyx fornece o mod `legacy-fabric-api` 1.13.5 e os módulos usados pelos mods 1.7.10 do Modrinth: eventos (`Event`, `EventFactory`), `ClientTickEvents`, `ServerTickEvents`, `ServerLifecycleEvents`, teclas (`KeyBindingHelper`), comandos v1 (`CommandRegistry`, `CommandRegistrationCallback`), rede do servidor (`ServerPlayConnectionEvents`, `ServerPlayNetworking`, `PacketByteBufs`, `PacketSender`), logger, utilitários (`Identifier`, `TriState`, `ServerUtils`...) e o carregamento de texturas, traduções e sons dos mods Fabric. Não precisa baixar a Legacy Fabric API; se o jar oficial estiver em `mods/`, ele é substituído pela do Nyx.
+- **Sem bibliotecas extras de imagem**: o decodificador WebP (ícones e galeria do Modrinth) agora é do Nyx, sem TwelveMonkeys. O JSON ficou só com o Nyx, ASM, Mixin, mapeamentos e, no JSON com Forge, as bibliotecas do Forge.
+- O download do Modrinth não baixa mais dependências que o Nyx já fornece (Legacy Fabric API, UniMixins, GTNHMixins, SpongeMixins).
+- Correções: classes carregadas de novo durante a própria transformação (Crash Assistant) e mods com métodos duplicados para os dois ASM (Omnilook com Forge).
+
 ## Novidades da 0.0.12
 
 - **Mixin sem reiniciar**: mods com mixins agora carregam ao vivo. O Nyx aplica o mixin e redefine a classe já carregada com `Instrumentation.redefineClasses` (o agente se anexa ao próprio processo). Métodos novos, campos `@Unique`, lambdas e interfaces (accessors/duck) são tratados movendo o código novo para uma classe auxiliar. Não dá para aplicar ao vivo: mudança em `<clinit>`, na superclasse ou nos modificadores da classe, chamadas `super` em handlers, e access wideners em classes já carregadas. Nesses casos o mod pede reinício e diz o motivo. Instâncias já criadas não recebem o valor inicial de campos novos. Depende de a JVM permitir o auto-anexo (`jdk.attach`); sem isso o mod pede reinício.
-- **CurseForge**: a tela de download tem dois filtros, o do site (MR/CF) e o do loader. O CurseForge exige uma chave de API gratuita (console.curseforge.com): copie e toque em **Colar chave**; ela fica em `nyx/curseforge.key`.
+- **CurseForge** (removido na 0.0.13).
 - **Atualizar mod**: botão **Atualizar** no ModMenu. Procura a versão mais nova pelo SHA-1 (Modrinth) ou pela impressão digital do arquivo (CurseForge), baixa a nova e apaga a antiga. A nova versão vale depois de reiniciar.
-- **Descrição e galeria**: ao selecionar um mod, a descrição mostra as imagens e a galeria do projeto (WebP incluído, decodificado com TwelveMonkeys).
+- **Descrição e galeria**: ao selecionar um mod, a descrição mostra as imagens e a galeria do projeto (WebP incluído).
 - **Texturas**: a tela de resource packs ganhou o botão **Baixar**, que busca texturas no Modrinth e no CurseForge e salva em `resourcepacks/`.
 
 ## Novidades da 0.0.11
@@ -52,7 +61,7 @@ Desde a 0.0.10, quando o Forge 1.7.10 (10.13.4.1614) está nas bibliotecas, o Ny
 - Lê `fabric.mod.json` (schema 1): entrypoints `preLaunch`, `main`, `client` (classe, `Classe::campo` ou `Classe::método`), `languageAdapters`, `mixins`, `accessWidener`, `jars` (jar-in-jar), `depends`/`recommends`/`suggests`/`breaks`/`conflicts`, `provides`, `environment`, `icon`, `contact`, `custom`.
 - API `net.fabricmc.loader.api` (`FabricLoader`, `ModContainer`, `ModMetadata`, `Version`, `SemanticVersion`, `VersionPredicate`, `MappingResolver`, `ObjectShare`, entrypoints) e `net.fabricmc.api`. A implementação é do Nyx, com as mesmas assinaturas.
 - Mixin: Fabric Mixin 0.17.5 (Mixin 0.8.7) e MixinExtras 0.5.5 (embutido no jar do Nyx). O Nyx se apresenta como `fabricloader` 0.20.1.
-- Mods suportados: os feitos para **Minecraft 1.7.10 com Legacy Fabric** (mesmos nomes intermediary), incluindo a Legacy Fabric API. Mods Fabric de versões modernas não funcionam, porque as classes do jogo são outras.
+- Mods suportados: os feitos para **Minecraft 1.7.10 com Legacy Fabric** (mesmos nomes intermediary). A Legacy Fabric API vem dentro do Nyx. Mods Fabric de versões modernas não funcionam, porque as classes do jogo são outras.
 - Se faltar uma dependência, o jogo não abre e o log mostra a lista dos problemas, por exemplo `keyyyyyyyy 3.2.0 requires java >=25, but found 21`.
 
 ## Criando um mod
@@ -170,21 +179,22 @@ A saída fica em `dist/`. O GitHub Actions faz o mesmo a cada push e, ao enviar 
 3. Nas configurações da versão, escolha **Java 21**.
 4. Coloque mods do Nyx e mods Fabric (Legacy Fabric 1.7.10) em `versions/Nyx-1.7.10/mods` (versão isolada).
 5. O FCL baixa sozinho `nyx-loader`, ASM 9.8, Fabric Mixin, os mapeamentos intermediary 1.7.10 do Legacy Fabric e, no JSON com Forge, o Forge 10.13.4.1614 e as bibliotecas dele.
-6. No log procure `[Nyx] Nyx Loader 0.0.4` e a lista de mods carregados.
+6. No log procure `[Nyx] Nyx Loader 0.0.13` e a lista de mods carregados.
 
 O `Nyx-1.7.10.json` tem a versão vanilla no patch `game` e o Nyx no patch `nyx` (`mainClass` `dev.nyx.loader.launch.NyxMain`, `javaVersion` 21).
 
-## Limitações da 0.0.12
+## Limitações da 0.0.13
 
 - Somente Minecraft 1.7.10 e somente cliente.
-- Forge: testado com Biomes O' Plenty 2.1.0 (mundo do tipo Biomes O' Plenty criado). Coremods que dependem de detalhes do LaunchWrapper original ou do Java 8 podem falhar; mods Forge que usam Mixin próprio (MixinTweaker) não têm o tweaker carregado.
+- Forge: testado com Biomes O' Plenty 2.1.0, JourneyMap, Et Futurum Requiem, ArchaicFix, BugTorch, EntityCulling, AppleCore, ItemPhysic e mods Fabric juntos. Coremods que dependem de detalhes do LaunchWrapper original ou do Java 8 podem falhar. Mixins de mods Forge que alteram classes do FML carregadas antes do Mixin (fase PREINIT) são ignorados com aviso no log. GTNHLib 0.12 e outros mods que exigem LWJGL 3 (lwjgl3ify) não funcionam.
+- Legacy Fabric API do Nyx: não tem os módulos de registros (registry-sync, block, item, entity, biome, effect, enchantment), command-api-v2, permissions, rede do lado do cliente (`ClientPlayNetworking`) nem os eventos de chunk/entidade. `ServerPlayNetworking.canSend` sempre responde que pode enviar. Os eventos de tick do mundo no cliente rodam no início e no fim de `WorldClient.tick`.
+- Mods Fabric que dependem da OSL (Ornithe) não são suportados.
 - Precisa de Java 21 ou mais novo.
 - Mods Fabric precisam ser feitos para 1.7.10 (Legacy Fabric). Mods para outras versões são recusados pelo `depends` ou falham ao carregar.
 - Resolução de dependências simplificada: em cada id fica a maior versão compatível. Mods dentro de outros (jar-in-jar) que não servem para 1.7.10 são ignorados.
 - Mods baixados que registram conteúdo na inicialização, são do Forge ou têm mixins que não podem ser aplicados ao vivo só carregam depois de reiniciar o Minecraft.
-- CurseForge: arquivos com download bloqueado pelo autor usam o CDN público e podem falhar. A busca por impressão digital (Atualizar) e o CurseForge em geral não foram testados com a API real.
 - A recuperação de crash não cobre crashes durante a abertura do jogo nem `OutOfMemoryError`.
-- Testado em Linux com Java 21: Legacy Fabric API 1.13.5, Omnilook, MenuFPSUnlocker, Exit Confirmation, Legacy Fixes e Perspective Nametag carregaram e um mundo foi criado. Em launchers Android ainda não foi testado.
+- Testado em Linux com Java 21 (0.0.13): sem Forge e com Forge, Night Vision (tecla e tick), Repair Commands (comando no mundo), Crash Assistant (mensagem ao entrar), Zume (teclas e traduções), Omnilook, Exit Confirmation, Particle Rain e ModernKeyBinding; mundo criado e carregado. O decodificador WebP deu o mesmo resultado do `golang.org/x/image/webp` em imagens com e sem perda, com alfa e paleta. Em launchers Android ainda não foi testado.
 
 ## Licença
 
@@ -198,3 +208,5 @@ O JSON do FCL baixa `nyx-loader` de `maven/dev/nyx/nyx-loader/<versão>/` (via `
 
 - MixinExtras 0.5.5 (MIT), embutido em `META-INF/jars`, com a licença dentro do jar.
 - Fabric Mixin, ASM e os mapeamentos intermediary do Legacy Fabric são baixados pelo launcher a partir dos repositórios oficiais; não são redistribuídos aqui.
+- O decodificador WebP (`dev.nyx.loader.webp`) é uma conversão para Java do `golang.org/x/image` (BSD-3-Clause); a licença está em `META-INF/LICENSE-webp.txt` no jar.
+- As classes `net.legacyfabric.*` do Nyx foram escritas do zero com as mesmas assinaturas públicas da Legacy Fabric API (Apache-2.0).
