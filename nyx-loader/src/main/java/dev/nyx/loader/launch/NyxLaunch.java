@@ -84,7 +84,8 @@ public final class NyxLaunch {
     }
 
     public static byte[] preTransform(String name, String transformedName, byte[] bytes) {
-        if (bytes == null || names == RuntimeNames.IDENTITY || !contains(bytes, INTERMEDIARY_MARKER)) {
+        if (bytes == null || names == RuntimeNames.IDENTITY
+                || (!contains(bytes, INTERMEDIARY_MARKER) && !transformedName.startsWith("net.legacyfabric."))) {
             return bytes;
         }
         if (transformedName.startsWith("net.minecraft.") && !transformedName.startsWith("net.minecraft.class_")) {

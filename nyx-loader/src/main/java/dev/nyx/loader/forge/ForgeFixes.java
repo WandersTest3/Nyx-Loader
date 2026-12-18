@@ -203,8 +203,7 @@ public final class ForgeFixes {
         if (bytes == null || !contains(bytes, LEGACY_MIXIN_ASM) && !contains(bytes, LEGACY_MIXIN_LIBRARIES)) {
             return bytes;
         }
-        ClassWriter writer = new ClassWriter(0);
-        new ClassReader(bytes).accept(new org.objectweb.asm.commons.ClassRemapper(writer, new org.objectweb.asm.commons.Remapper() {
+        org.objectweb.asm.commons.Remapper remapper = new org.objectweb.asm.commons.Remapper() {
             @Override
             public String map(String internalName) {
                 if (internalName.startsWith("org/spongepowered/asm/lib/")) {
@@ -215,7 +214,30 @@ public final class ForgeFixes {
                 }
                 return internalName;
             }
-        }), 0);
+        };
+        ClassReader reader = new ClassReader(bytes);
+        java.util.Set<String> original = new java.util.HashSet<String>();
+        reader.accept(new org.objectweb.asm.ClassVisitor(Opcodes.ASM9) {
+            @Override
+            public org.objectweb.asm.MethodVisitor visitMethod(int access, String name, String descriptor,
+                    String signature, String[] exceptions) {
+                original.add(name + descriptor);
+                return null;
+            }
+        }, ClassReader.SKIP_CODE);
+        ClassWriter writer = new ClassWriter(0);
+        reader.accept(new org.objectweb.asm.ClassVisitor(Opcodes.ASM9,
+                new org.objectweb.asm.commons.ClassRemapper(writer, remapper)) {
+            @Override
+            public org.objectweb.asm.MethodVisitor visitMethod(int access, String name, String descriptor,
+                    String signature, String[] exceptions) {
+                String mapped = remapper.mapMethodDesc(descriptor);
+                if (!mapped.equals(descriptor) && original.contains(name + mapped)) {
+                    return null;
+                }
+                return super.visitMethod(access, name, descriptor, signature, exceptions);
+            }
+        }, 0);
         return writer.toByteArray();
     }
 

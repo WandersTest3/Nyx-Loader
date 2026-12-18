@@ -53,6 +53,15 @@ public final class NyxMain {
         "legacy-fabric-command-api-v2", "legacy-fabric-effect-api-v1", "legacy-fabric-enchantment-api-v1",
         "legacy-fabric-entity-api-v1", "legacy-fabric-item-api-v1", "legacy-fabric-networking-api-v1"
     };
+    private static final String LEGACY_FABRIC_API_VERSION = "1.13.5";
+    private static final String[] NATIVE_LEGACY_FABRIC_MODULES = {
+        "legacy-fabric-api-base", "legacy-fabric-api-base-common", "legacy-fabric-lifecycle-events-v1",
+        "legacy-fabric-lifecycle-events-v1-common", "legacy-fabric-lifecycle-events-v1-common-versioned",
+        "legacy-fabric-keybinding-api-v1", "legacy-fabric-keybinding-api-v1-common",
+        "legacy-fabric-keybinding-api-v1-common-versioned", "legacy-fabric-command-api-v1",
+        "legacy-fabric-networking-api-v1", "legacy-fabric-networking-api-v1-common", "legacy-fabric-logger-api-v1",
+        "legacy-fabric-resource-loader-v1", "legacy-fabric-resource-loader-v1-common"
+    };
     private static final String FML_TWEAKER = "cpw.mods.fml.common.launcher.FMLTweaker";
     private static final String SRG_DATA = "deobfuscation_data-1.7.10.lzma";
 
@@ -309,6 +318,10 @@ public final class NyxMain {
                 "Wanders_Test3", "https://github.com/WandersTest3/Nyx-Loader",
                 "https://github.com/WandersTest3/Nyx-Loader/issues", "Mod Test3 License V1.0", "assets/nyx/icon.png"),
                 self);
+        resolver.addBuiltin(FabricModMetadata.builtin("legacy-fabric-api", "Legacy Fabric API (Nyx)", LEGACY_FABRIC_API_VERSION,
+                "Legacy Fabric API implemented natively by Nyx", "Wanders_Test3", "https://github.com/WandersTest3/Nyx-Loader",
+                "https://github.com/WandersTest3/Nyx-Loader/issues", "Mod Test3 License V1.0", "assets/nyx/icon.png",
+                NATIVE_LEGACY_FABRIC_MODULES), self);
         if (NyxLaunch.isForge()) {
             List<String> forbidden = new ArrayList<>();
             for (String module : FORGE_INCOMPATIBLE_MODULES) {

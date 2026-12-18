@@ -23,7 +23,7 @@ public final class NyxClassLoader extends URLClassLoader implements GameLoader {
     };
 
     private static final String[] GAME_SIDE_FROM_PARENT = {
-        "dev.nyx.mc171."
+        "dev.nyx.mc171.", "net.legacyfabric."
     };
 
     static {
@@ -176,6 +176,10 @@ public final class NyxClassLoader extends URLClassLoader implements GameLoader {
         }
         if (transformed == null) {
             throw new ClassNotFoundException(name + " (rejected by transformer)");
+        }
+        Class<?> reentrant = findLoadedClass(name);
+        if (reentrant != null) {
+            return reentrant;
         }
         int dot = name.lastIndexOf('.');
         if (dot > 0) {

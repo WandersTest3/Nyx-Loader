@@ -21,9 +21,21 @@ public final class Hooks {
         renderThread = Thread.currentThread();
         NyxFabricLoader loader = NyxFabricLoader.get();
         loader.setGameInstance(game);
+        apiHook("beforeEntrypoints", game);
         loader.invokeEntrypoints("main", ModInitializer.class, ModInitializer::onInitialize);
         loader.invokeEntrypoints("client", ClientModInitializer.class, ClientModInitializer::onInitializeClient);
+        apiHook("afterEntrypoints", game);
         NyxRuntime.log("Fabric entrypoints done");
+    }
+
+    private static void apiHook(String name, Object game) {
+        try {
+            Class<?> hooks = Class.forName("net.legacyfabric.fabric.impl.nyx.NyxApiHooks", true,
+                    dev.nyx.loader.launch.NyxLaunch.gameClassLoader());
+            hooks.getMethod(name, Object.class).invoke(null, game);
+        } catch (Throwable error) {
+            NyxRuntime.log("Legacy Fabric API " + name + " failed: " + error);
+        }
     }
 
     public static String insertBranding(String brand) {

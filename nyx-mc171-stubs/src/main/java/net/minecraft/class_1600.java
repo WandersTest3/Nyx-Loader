@@ -7,6 +7,7 @@ public class class_1600 {
     public class_478 field_3803;
     public class_370 field_3814;
     public class_388 field_3816;
+    public class_347 field_3823;
 
     public static class_1600 method_2965() {
         return null;

@@ -41,6 +41,13 @@ final class GamePatcher {
     private static final String CRASH = "dev/nyx/mc171/NyxCrash";
     private static final String DRAW = "method_1025";
     private static final String CLICK = "method_1026";
+    private static final String API = "net/legacyfabric/fabric/impl/nyx/NyxApiHooks";
+    private static final String SERVER = "net/minecraft/server/MinecraftServer";
+    private static final String SERVER_WORLD = "net/minecraft/class_795";
+    private static final String CLIENT_WORLD = "net/minecraft/class_478";
+    private static final String PLAYER_MANAGER = "net/minecraft/class_743";
+    private static final String PLAY_HANDLER = "net/minecraft/class_2107";
+    private static final String OBJECT_HOOK = "(Ljava/lang/Object;)V";
 
     private GamePatcher() {
     }
@@ -62,6 +69,21 @@ final class GamePatcher {
             }
             if (name.equals(BRAND)) {
                 return patchBrand(bytes);
+            }
+            if (name.equals(names.map(SERVER))) {
+                return patchServer(bytes);
+            }
+            if (name.equals(names.map(SERVER_WORLD))) {
+                return patchWorldTick(bytes, "serverWorldTickStart", "serverWorldTickEnd");
+            }
+            if (name.equals(names.map(CLIENT_WORLD))) {
+                return patchWorldTick(bytes, "clientWorldTickStart", "clientWorldTickEnd");
+            }
+            if (name.equals(names.map(PLAYER_MANAGER))) {
+                return patchPlayerManager(bytes);
+            }
+            if (name.equals(names.map(PLAY_HANDLER))) {
+                return patchPlayHandler(bytes);
             }
             return bytes;
         } catch (RuntimeException error) {
@@ -126,7 +148,12 @@ final class GamePatcher {
                     fabric = true;
                 }
             } else if (tickName.equals(method.name) && constant(method, TICK_MARKER) != null) {
-                method.instructions.insert(call(HOOKS, "onClientTick", "()V"));
+                InsnList head = new InsnList();
+                head.add(call(HOOKS, "onClientTick", "()V"));
+                head.add(new VarInsnNode(Opcodes.ALOAD, 0));
+                head.add(call(API, "clientTickStart", OBJECT_HOOK));
+                method.instructions.insert(head);
+                atReturns(method, API, "clientTickEnd");
                 tick = true;
             } else if (refreshName.equals(method.name) && (method.access & Opcodes.ACC_STATIC) == 0) {
                 LabelNode run = new LabelNode();
@@ -224,6 +251,123 @@ final class GamePatcher {
                                 call(HOOKS, "insertBranding", "(Ljava/lang/String;)Ljava/lang/String;"));
                     }
                 }
+            }
+        }
+        return write(node);
+    }
+
+    private static void atReturns(MethodNode method, String owner, String hook) {
+        for (AbstractInsnNode insn : method.instructions.toArray()) {
+            if (insn.getOpcode() == Opcodes.RETURN) {
+                InsnList list = new InsnList();
+                list.add(new VarInsnNode(Opcodes.ALOAD, 0));
+                list.add(call(owner, hook, OBJECT_HOOK));
+                method.instructions.insertBefore(insn, list);
+            }
+        }
+    }
+
+    private static void atHead(MethodNode method, String hook, int local) {
+        InsnList list = new InsnList();
+        list.add(new VarInsnNode(Opcodes.ALOAD, local));
+        list.add(call(API, hook, OBJECT_HOOK));
+        method.instructions.insert(list);
+    }
+
+    private static byte[] patchServer(byte[] bytes) {
+        ClassNode node = read(bytes);
+        RuntimeNames names = NyxLaunch.names();
+        String tick = names.method("method_3044");
+        String stop = names.method("method_3034");
+        String start = names.method("method_3011");
+        int done = 0;
+        for (MethodNode method : node.methods) {
+            if (!"()V".equals(method.desc)) {
+                continue;
+            }
+            if (tick.equals(method.name)) {
+                atHead(method, "serverTickStart", 0);
+                atReturns(method, API, "serverTickEnd");
+                done++;
+            } else if (stop.equals(method.name)) {
+                atHead(method, "serverStopping", 0);
+                atReturns(method, API, "serverStopped");
+                done++;
+            } else if ("run".equals(method.name)) {
+                for (AbstractInsnNode insn : method.instructions.toArray()) {
+                    if (insn instanceof MethodInsnNode && start.equals(((MethodInsnNode) insn).name)
+                            && "()Z".equals(((MethodInsnNode) insn).desc) && insn.getOpcode() != Opcodes.INVOKESTATIC) {
+                        InsnList before = new InsnList();
+                        before.add(new VarInsnNode(Opcodes.ALOAD, 0));
+                        before.add(call(API, "serverStarting", OBJECT_HOOK));
+                        method.instructions.insertBefore(insn, before);
+                        InsnList after = new InsnList();
+                        after.add(new VarInsnNode(Opcodes.ALOAD, 0));
+                        after.add(call(API, "serverStarted", "(ZLjava/lang/Object;)Z"));
+                        method.instructions.insert(insn, after);
+                        done++;
+                    }
+                }
+            }
+        }
+        if (done < 3) {
+            NyxRuntime.log("Server lifecycle hooks incomplete: " + done);
+        }
+        return write(node);
+    }
+
+    private static byte[] patchWorldTick(byte[] bytes, String start, String end) {
+        ClassNode node = read(bytes);
+        String tick = NyxLaunch.names().method("method_3646");
+        for (MethodNode method : node.methods) {
+            if (tick.equals(method.name) && "()V".equals(method.desc)) {
+                atHead(method, start, 0);
+                atReturns(method, API, end);
+            }
+        }
+        return write(node);
+    }
+
+    private static byte[] patchPlayerManager(byte[] bytes) {
+        ClassNode node = read(bytes);
+        RuntimeNames names = NyxLaunch.names();
+        String join = names.method("method_1980");
+        String leave = names.method("method_2006");
+        String player = "L" + names.map("net/minecraft/class_798") + ";";
+        String connection = "L" + names.map("net/minecraft/class_1957") + ";";
+        for (MethodNode method : node.methods) {
+            if (join.equals(method.name) && ("(" + connection + player + ")V").equals(method.desc)) {
+                for (AbstractInsnNode insn : method.instructions.toArray()) {
+                    if (insn.getOpcode() == Opcodes.RETURN) {
+                        InsnList list = new InsnList();
+                        list.add(new VarInsnNode(Opcodes.ALOAD, 2));
+                        list.add(call(API, "playerJoined", OBJECT_HOOK));
+                        method.instructions.insertBefore(insn, list);
+                    }
+                }
+            } else if (leave.equals(method.name) && ("(" + player + ")V").equals(method.desc)) {
+                atHead(method, "playerLeft", 1);
+            }
+        }
+        return write(node);
+    }
+
+    private static byte[] patchPlayHandler(byte[] bytes) {
+        ClassNode node = read(bytes);
+        RuntimeNames names = NyxLaunch.names();
+        String payload = names.method("method_7936");
+        String desc = "(L" + names.map("net/minecraft/class_663") + ";)V";
+        for (MethodNode method : node.methods) {
+            if (payload.equals(method.name) && desc.equals(method.desc)) {
+                InsnList list = new InsnList();
+                LabelNode proceed = new LabelNode();
+                list.add(new VarInsnNode(Opcodes.ALOAD, 0));
+                list.add(new VarInsnNode(Opcodes.ALOAD, 1));
+                list.add(call(API, "customPayload", "(Ljava/lang/Object;Ljava/lang/Object;)Z"));
+                list.add(new JumpInsnNode(Opcodes.IFEQ, proceed));
+                list.add(new InsnNode(Opcodes.RETURN));
+                list.add(proceed);
+                method.instructions.insert(list);
             }
         }
         return write(node);

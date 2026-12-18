@@ -202,6 +202,11 @@ public class LaunchClassLoader extends URLClassLoader implements GameLoader {
                 if (transformedClass == null) {
                     throw new ClassNotFoundException(name);
                 }
+                Class<?> reentrant = findLoadedClass(transformedName);
+                if (reentrant != null) {
+                    cachedClasses.put(transformedName, reentrant);
+                    return reentrant;
+                }
                 CodeSource codeSource = connection == null ? null
                         : new CodeSource(connection instanceof JarURLConnection
                                 ? ((JarURLConnection) connection).getJarFileURL() : connection.getURL(), signers);
