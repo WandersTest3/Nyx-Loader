@@ -47,6 +47,8 @@ public final class NyxFrame {
                 NyxRuntime.setBridge(new McBridge());
             }
             NyxRuntime.frame(minecraft.field_3803 != null, minecraft.field_3816);
+            dev.nyx.loader.ErrorJournal.check();
+            NyxCrash.deliverNotices(minecraft);
             NyxCrash.watchShaders();
             NyxCrash.deliverPendingChat(minecraft);
             pollKeys(minecraft);

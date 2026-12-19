@@ -21,7 +21,7 @@ import java.util.Map;
 public final class NyxInstaller {
     static final String DEFAULT_INDEX = "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/main/launcher/index.json";
 
-    static final String FALLBACK_INDEX = "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.14/launcher/index.json";
+    static final String FALLBACK_INDEX = "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.15/launcher/index.json";
 
     private static final HttpClient HTTP = HttpClient.newBuilder()
             .followRedirects(HttpClient.Redirect.NORMAL)

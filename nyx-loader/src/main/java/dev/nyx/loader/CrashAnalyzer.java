@@ -31,17 +31,54 @@ public final class CrashAnalyzer {
     private CrashAnalyzer() {
     }
 
+    private static final long WINDOW = 15L * 60L * 1000L;
+    private static final int MAX_EARLIER = 3;
+    private static final int FINDING_FRAMES = 6;
+
+    public static final class Finding {
+        public final ErrorJournal.Entry entry;
+        public final ModContainer mod;
+        public final List<String> frames;
+        final int score;
+
+        Finding(ErrorJournal.Entry entry, ModContainer mod, List<String> frames, int score) {
+            this.entry = entry;
+            this.mod = mod;
+            this.frames = Collections.unmodifiableList(frames);
+            this.score = score;
+        }
+
+        public String title() {
+            Throwable root = ErrorJournal.root(entry.thrown);
+            String text = root != null ? root.toString() : String.valueOf(entry.message);
+            return text;
+        }
+    }
+
     public static final class Result {
+        public final Throwable top;
         public final Throwable root;
         public final List<ModContainer> suspects;
+        public final List<ModContainer> crashSuspects;
         public final List<String> excerpt;
+        public final List<Finding> earlier;
+        public final boolean consequence;
         public final boolean touchesShaders;
 
-        Result(Throwable root, List<ModContainer> suspects, List<String> excerpt, boolean touchesShaders) {
+        Result(Throwable top, Throwable root, List<ModContainer> suspects, List<ModContainer> crashSuspects,
+                List<String> excerpt, List<Finding> earlier, boolean consequence, boolean touchesShaders) {
+            this.top = top;
             this.root = root;
             this.suspects = Collections.unmodifiableList(suspects);
+            this.crashSuspects = Collections.unmodifiableList(crashSuspects);
             this.excerpt = Collections.unmodifiableList(excerpt);
+            this.earlier = Collections.unmodifiableList(earlier);
+            this.consequence = consequence;
             this.touchesShaders = touchesShaders;
+        }
+
+        public Finding primary() {
+            return earlier.isEmpty() ? null : earlier.get(0);
         }
 
         public String suspectNames() {
@@ -69,6 +106,10 @@ public final class CrashAnalyzer {
     }
 
     public static Result analyze(Throwable error) {
+        return analyze(error, System.currentTimeMillis() - WINDOW);
+    }
+
+    public static Result analyze(Throwable error, long since) {
         List<Throwable> chain = chain(error);
         Throwable root = chain.get(chain.size() - 1);
         Map<File, ModContainer> files = InstalledMods.byFile();
@@ -77,25 +118,135 @@ public final class CrashAnalyzer {
             byId.put(mod.id.toLowerCase(java.util.Locale.ROOT), mod);
         }
         Map<String, ModContainer> classCache = new HashMap<String, ModContainer>();
-        LinkedHashMap<String, ModContainer> suspects = new LinkedHashMap<String, ModContainer>();
+        LinkedHashMap<String, ModContainer> crashSuspects = new LinkedHashMap<String, ModContainer>();
         boolean shaders = false;
         for (int i = chain.size() - 1; i >= 0; i--) {
             for (StackTraceElement frame : chain.get(i).getStackTrace()) {
-                String className = frame.getClassName();
-                if (className.startsWith("shadersmod.")) {
+                if (frame.getClassName().startsWith("shadersmod.")) {
                     shaders = true;
                 }
                 ModContainer mixinOwner = mixinOwner(frame.getMethodName(), byId);
                 if (mixinOwner != null) {
-                    suspects.putIfAbsent(mixinOwner.id, mixinOwner);
+                    crashSuspects.putIfAbsent(mixinOwner.id, mixinOwner);
                 }
-                ModContainer owner = owner(className, files, classCache);
+                ModContainer owner = owner(frame.getClassName(), files, classCache);
                 if (owner != null) {
-                    suspects.putIfAbsent(owner.id, owner);
+                    crashSuspects.putIfAbsent(owner.id, owner);
                 }
             }
         }
-        return new Result(root, new ArrayList<ModContainer>(suspects.values()), excerpt(error, root), shaders);
+        List<Finding> findings = new ArrayList<Finding>();
+        for (ErrorJournal.Entry entry : ErrorJournal.since(since)) {
+            if (entry.thrown != null && sameError(entry.thrown, error)) {
+                continue;
+            }
+            Finding finding = finding(entry, files, byId, classCache);
+            if (finding.score >= 3 || finding.mod != null && !crashSuspects.containsKey(finding.mod.id)) {
+                findings.add(finding);
+            }
+        }
+        Collections.sort(findings, new java.util.Comparator<Finding>() {
+            public int compare(Finding a, Finding b) {
+                return b.score != a.score ? b.score - a.score : Long.compare(a.entry.time, b.entry.time);
+            }
+        });
+        if (findings.size() > MAX_EARLIER) {
+            findings = new ArrayList<Finding>(findings.subList(0, MAX_EARLIER));
+        }
+        boolean consequence = crashSuspects.isEmpty() && !findings.isEmpty();
+        LinkedHashMap<String, ModContainer> suspects = new LinkedHashMap<String, ModContainer>();
+        if (consequence) {
+            for (Finding finding : findings) {
+                if (finding.mod != null) {
+                    suspects.putIfAbsent(finding.mod.id, finding.mod);
+                }
+            }
+        } else {
+            suspects.putAll(crashSuspects);
+            for (Finding finding : findings) {
+                if (finding.mod != null && finding.score >= 4) {
+                    suspects.putIfAbsent(finding.mod.id, finding.mod);
+                }
+            }
+        }
+        return new Result(error, root, new ArrayList<ModContainer>(suspects.values()),
+                new ArrayList<ModContainer>(crashSuspects.values()), excerpt(error, root), findings, consequence,
+                shaders);
+    }
+
+    public static List<ModContainer> modsOf(Throwable error) {
+        Map<File, ModContainer> files = InstalledMods.byFile();
+        Map<String, ModContainer> cache = new HashMap<String, ModContainer>();
+        LinkedHashMap<String, ModContainer> result = new LinkedHashMap<String, ModContainer>();
+        for (Throwable link : chain(error)) {
+            for (StackTraceElement frame : link.getStackTrace()) {
+                ModContainer owner = owner(frame.getClassName(), files, cache);
+                if (owner != null && owner != NYX) {
+                    result.putIfAbsent(owner.id, owner);
+                }
+            }
+        }
+        return new ArrayList<ModContainer>(result.values());
+    }
+
+    private static boolean sameError(Throwable logged, Throwable crash) {
+        Throwable a = ErrorJournal.root(logged);
+        Throwable b = ErrorJournal.root(crash);
+        return a == b || a != null && b != null && a.getClass() == b.getClass()
+                && String.valueOf(a.getMessage()).equals(String.valueOf(b.getMessage()))
+                && java.util.Arrays.equals(a.getStackTrace(), b.getStackTrace());
+    }
+
+    private static Finding finding(ErrorJournal.Entry entry, Map<File, ModContainer> files,
+            Map<String, ModContainer> byId, Map<String, ModContainer> cache) {
+        ModContainer mod = null;
+        List<String> frames = new ArrayList<String>();
+        for (Throwable link : chain(entry.thrown)) {
+            for (StackTraceElement frame : link.getStackTrace()) {
+                if (mod == null) {
+                    mod = owner(frame.getClassName(), files, cache);
+                    if (mod == NYX) {
+                        mod = null;
+                    }
+                    if (mod == null) {
+                        mod = mixinOwner(frame.getMethodName(), byId);
+                    }
+                }
+            }
+        }
+        Throwable root = ErrorJournal.root(entry.thrown);
+        if (root != null) {
+            for (StackTraceElement frame : root.getStackTrace()) {
+                if (frames.size() >= FINDING_FRAMES) {
+                    break;
+                }
+                frames.add(frame.toString());
+            }
+        }
+        if (mod == null && entry.logger != null) {
+            String logger = entry.logger.toLowerCase(java.util.Locale.ROOT);
+            for (ModContainer candidate : files.values()) {
+                if (!candidate.library && (logger.equals(candidate.id.toLowerCase(java.util.Locale.ROOT))
+                        || logger.equals(candidate.name.toLowerCase(java.util.Locale.ROOT)))) {
+                    mod = candidate;
+                    break;
+                }
+            }
+        }
+        int score = 1;
+        if (entry.fatal) {
+            score += 4;
+        }
+        if (entry.linkage) {
+            score += 3;
+        }
+        if (entry.count > 1) {
+            score += 1;
+        }
+        if (mod != null) {
+            score += 1;
+        }
+        return new Finding(entry, mod, frames, score);
     }
 
     private static List<Throwable> chain(Throwable error) {

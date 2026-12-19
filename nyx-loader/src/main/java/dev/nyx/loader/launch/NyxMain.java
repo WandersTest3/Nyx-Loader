@@ -283,6 +283,7 @@ public final class NyxMain {
         ClassCache.activate(gameDir, "forge", transformerNames);
         String target = primary.getLaunchTarget();
         NyxRuntime.log("Launching " + target);
+        dev.nyx.loader.ErrorJournal.install(loader);
         Class<?> main = Class.forName(target, false, loader);
         MethodHandle handle = MethodHandles.publicLookup().findStatic(main, "main",
                 MethodType.methodType(void.class, String[].class));

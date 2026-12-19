@@ -76,6 +76,7 @@ public final class Hooks {
 
     public static void onGameStart() {
         renderThread = Thread.currentThread();
+        ErrorJournal.install(dev.nyx.loader.launch.NyxLaunch.gameClassLoader());
         Watchdog.start();
         try {
             NyxRuntime.start();

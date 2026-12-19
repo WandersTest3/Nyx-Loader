@@ -22,18 +22,22 @@ public class NyxCrashScreen extends class_388 {
     private final String file;
     private final String shaderPack;
     private final String reportText;
+    private final String summary;
     private final List<String[]> rows = new ArrayList<String[]>();
 
     private int scroll;
     private boolean barDragging;
     private int barGrab;
     private long copiedUntil;
+    private int copiedFull;
     private int boxX;
     private int boxW;
     private int boxBottom;
     private int buttonY;
 
-    public NyxCrashScreen(CrashAnalyzer.Result result, String file, String shaderPack, String reportText) {
+    public NyxCrashScreen(CrashAnalyzer.Result result, String file, String shaderPack, String reportText,
+            String summary) {
+        this.summary = summary;
         this.result = result;
         this.file = file;
         this.shaderPack = shaderPack;
@@ -53,7 +57,21 @@ public class NyxCrashScreen extends class_388 {
             add(font, Lang.t("crash_shaders_off") + " " + shaderPack, 0xFFFFE060);
         }
         add(font, "", 0);
-        add(font, Lang.t("crash_error"), 0xFFFF7070);
+        int shown = 0;
+        for (CrashAnalyzer.Finding finding : result.earlier) {
+            if (shown++ >= 2) {
+                break;
+            }
+            add(font, Lang.t(result.consequence ? "sum_original" : "sum_also"), 0xFFFF7070);
+            add(font, "[" + finding.entry.level + "] " + finding.entry.logger + ": " + finding.entry.message,
+                    0xFFFFC080);
+            add(font, (finding.mod != null ? "[" + finding.mod.name + "] " : "") + finding.title(), 0xFFFFFFFF);
+            for (String frame : finding.frames) {
+                add(font, "  at " + frame, 0xFFA0A0A0);
+            }
+            add(font, "", 0);
+        }
+        add(font, Lang.t(result.consequence ? "sum_consequence" : "crash_error"), 0xFFFF7070);
         for (String line : result.excerpt) {
             add(font, line, line.startsWith("  ") ? 0xFFA0A0A0 : 0xFFFFC080);
         }
@@ -109,10 +127,13 @@ public class NyxCrashScreen extends class_388 {
             Gfx.rect(trackX, thumbY(), BAR_W, thumbHeight(), active ? 0xFF57197F : 0xFF808080);
             Gfx.rect(trackX, thumbY(), BAR_W - 1, thumbHeight() - 1, active ? 0xFF8A3FBF : 0xFFC0C0C0);
         }
-        int half = (boxW - 6) / 2;
-        button(font, Lang.t("crash_menu"), boxX, half, mouseX, mouseY);
-        String copy = System.currentTimeMillis() < copiedUntil ? Lang.t("crash_copied") : Lang.t("crash_copy");
-        button(font, copy, boxX + half + 6, boxW - half - 6, mouseX, mouseY);
+        int third = (boxW - 12) / 3;
+        button(font, Lang.t("crash_menu"), boxX, third, mouseX, mouseY);
+        boolean fresh = System.currentTimeMillis() < copiedUntil;
+        button(font, fresh && copiedFull == 0 ? Lang.t("crash_copied") : Lang.t("crash_copy_error"), boxX + third + 6,
+                third, mouseX, mouseY);
+        button(font, fresh && copiedFull == 1 ? Lang.t("crash_copied") : Lang.t("crash_copy_full"),
+                boxX + 2 * (third + 6), boxW - 2 * (third + 6), mouseX, mouseY);
     }
 
     private void button(class_370 font, String label, int x, int width, int mouseX, int mouseY) {
@@ -158,21 +179,26 @@ public class NyxCrashScreen extends class_388 {
         if (button != 0) {
             return;
         }
-        int half = (boxW - 6) / 2;
-        if (in(mouseX, mouseY, boxX, buttonY, half, BUTTON_H)) {
+        int third = (boxW - 12) / 3;
+        if (in(mouseX, mouseY, boxX, buttonY, third, BUTTON_H)) {
             menu();
             return;
         }
-        if (in(mouseX, mouseY, boxX + half + 6, buttonY, boxW - half - 6, BUTTON_H)) {
-            StringBuilder text = new StringBuilder();
-            if (reportText != null) {
-                text.append(reportText);
-            } else {
+        boolean errorButton = in(mouseX, mouseY, boxX + third + 6, buttonY, third, BUTTON_H);
+        boolean fullButton = in(mouseX, mouseY, boxX + 2 * (third + 6), buttonY, boxW - 2 * (third + 6), BUTTON_H);
+        if (errorButton || fullButton) {
+            String text = errorButton ? summary : reportText;
+            if (text == null) {
+                StringBuilder fallback = new StringBuilder();
                 for (String line : result.excerpt) {
-                    text.append(line).append('\n');
+                    fallback.append(line).append('\n');
                 }
+                text = fallback.toString();
+            } else if (fullButton && summary != null) {
+                text = summary + "\n" + text;
             }
-            class_388.method_1036(text.toString());
+            class_388.method_1036(text);
+            copiedFull = fullButton ? 1 : 0;
             copiedUntil = System.currentTimeMillis() + 2500L;
             return;
         }

@@ -3,6 +3,7 @@ package dev.nyx.mc171;
 import dev.nyx.api.Nyx;
 import dev.nyx.api.NyxConfig;
 import dev.nyx.loader.CrashAnalyzer;
+import dev.nyx.loader.ErrorJournal;
 import dev.nyx.loader.NyxRuntime;
 import dev.nyx.loader.launch.NyxLaunch;
 import java.io.File;
@@ -42,6 +43,7 @@ public final class NyxCrash {
     private static boolean optifineChecked;
     private static boolean optifine;
     private static String lastReportText;
+    private static String lastSummary;
 
     private NyxCrash() {
     }
@@ -132,10 +134,10 @@ public final class NyxCrash {
             }
             (stay ? IN_WORLD : OUTSIDE).addLast(now);
             CrashAnalyzer.Result result = CrashAnalyzer.analyze(cause);
-            String file = saveReport(game, report, cause);
             boolean shaders = shadersActive() && (result.touchesShaders || result.blames("optifine")
                     || shaderChangedAt > 0 && now - shaderChangedAt < 60000L);
             String shaderPack = shaders ? disableShaders() : null;
+            String file = saveReport(game, report, cause, result, shaderPack);
             resetState(game);
             List<String> lines = chatLines(result, file, shaderPack, stay);
             NyxRuntime.log("Recovered from a crash" + (server ? " of the integrated server" : "") + "; suspects: "
@@ -145,13 +147,18 @@ public final class NyxCrash {
                 chat(game, lines);
             } else {
                 if (world != null) {
+                    try {
+                        Mc.call(world, "method_3577");
+                    } catch (Throwable ignored) {
+                        NyxRuntime.log("Could not close the world connection: " + unwrap(ignored));
+                    }
                     Mc.call(game, "method_2929", (Object) null);
                 }
                 synchronized (PENDING_CHAT) {
                     PENDING_CHAT.clear();
                     PENDING_CHAT.addAll(lines);
                 }
-                ((class_1600) game).method_2928(new NyxCrashScreen(result, file, shaderPack, lastReportText));
+                ((class_1600) game).method_2928(new NyxCrashScreen(result, file, shaderPack, lastReportText, lastSummary));
             }
             return true;
         } catch (Throwable failure) {
@@ -171,8 +178,10 @@ public final class NyxCrash {
         }
     }
 
-    private static String saveReport(Object game, Object report, Throwable cause) {
+    private static String saveReport(Object game, Object report, Throwable cause, CrashAnalyzer.Result result,
+            String shaderPack) {
         lastReportText = null;
+        lastSummary = null;
         try {
             if (report == null) {
                 report = Mc.construct("class_1", new Class<?>[] {String.class, Throwable.class}, "Unexpected error",
@@ -186,12 +195,17 @@ public final class NyxCrash {
             File dir = new File((File) Mc.get(game, "field_3762"), "crash-reports");
             File file = new File(dir, "crash-" + new SimpleDateFormat("yyyy-MM-dd_HH.mm.ss").format(new Date())
                     + "-client.txt");
+            String name = "crash-reports/" + file.getName();
             String text = String.valueOf(Mc.call(report, "method_10"));
+            String summary = CrashSummary.build(result, name, shaderPack);
             lastReportText = text;
+            lastSummary = summary;
+            System.out.println(summary);
             System.out.println(text);
-            if (Boolean.TRUE.equals(Mc.call(report, "method_5008", file))) {
-                return "crash-reports/" + file.getName();
-            }
+            dir.mkdirs();
+            java.nio.file.Files.write(file.toPath(),
+                    (summary + "\n" + text).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            return name;
         } catch (Throwable error) {
             NyxRuntime.log("Could not save the crash report: " + unwrap(error));
             cause.printStackTrace();
@@ -207,9 +221,17 @@ public final class NyxCrash {
         if (shaderPack != null) {
             lines.add("§e" + Lang.t("crash_shaders_off") + " §f" + shaderPack);
         }
-        lines.add("\u00a76" + result.root.toString());
+        CrashAnalyzer.Finding original = result.consequence ? result.primary() : null;
+        Throwable shown = original != null ? ErrorJournal.root(original.entry.thrown) : result.root;
+        if (shown == null) {
+            shown = result.root;
+        }
+        if (original != null) {
+            lines.add("\u00a7e" + Lang.t("sum_original"));
+        }
+        lines.add("\u00a76" + shown.toString());
         int frames = 0;
-        for (StackTraceElement frame : result.root.getStackTrace()) {
+        for (StackTraceElement frame : shown.getStackTrace()) {
             String owner = frame.getClassName();
             if (owner.startsWith("java.") || owner.startsWith("jdk.") || owner.startsWith("sun.")
                     || owner.startsWith("dev.nyx.mc171.NyxCrash")) {
@@ -251,6 +273,36 @@ public final class NyxCrash {
             chat(game, lines);
         } catch (Throwable error) {
             NyxRuntime.log("Could not show the crash message in chat: " + unwrap(error));
+        }
+    }
+
+    private static final java.util.Set<String> NOTICED = new java.util.HashSet<String>();
+
+    static void deliverNotices(Object game) {
+        List<ErrorJournal.Entry> notices = ErrorJournal.takeNotices();
+        if (notices.isEmpty()) {
+            return;
+        }
+        List<String> lines = new ArrayList<String>();
+        for (ErrorJournal.Entry entry : notices) {
+            Throwable root = ErrorJournal.root(entry.thrown);
+            String owner = null;
+            if (root != null) {
+                java.util.List<dev.nyx.loader.ModContainer> mods = CrashAnalyzer.modsOf(root);
+                owner = mods.isEmpty() ? null : mods.get(0).name;
+            }
+            String key = owner + "|" + (root == null ? entry.message : root.getClass().getName());
+            if (!NOTICED.add(key)) {
+                continue;
+            }
+            lines.add("\u00a7c\u00a7l[Nyx] " + Lang.t("notice_error") + (owner == null ? "" : " \u00a7f" + owner));
+            lines.add("\u00a76" + (root == null ? String.valueOf(entry.message) : root.toString()));
+        }
+        if (lines.isEmpty()) {
+            return;
+        }
+        synchronized (PENDING_CHAT) {
+            PENDING_CHAT.addAll(lines);
         }
     }
 

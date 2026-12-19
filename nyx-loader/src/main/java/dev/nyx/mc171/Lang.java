@@ -103,6 +103,15 @@ public final class Lang {
         put("crash_report", "Relat\u00f3rio:", "Report:");
         put("crash_error", "Erro:", "Error:");
         put("crash_menu", "Menu principal", "Main menu");
+        put("crash_copy_error", "Copiar erro", "Copy error");
+        put("crash_copy_full", "Copiar completo", "Copy full");
+        put("sum_title", "Resumo do crash (Nyx)", "Crash summary (Nyx)");
+        put("sum_culprit", "Causa prov\u00e1vel:", "Likely cause:");
+        put("sum_original", "Erro original (antes do crash):", "Original error (before the crash):");
+        put("sum_also", "Outros erros registrados:", "Other logged errors:");
+        put("sum_consequence", "Crash final (consequ\u00eancia do erro acima):", "Final crash (consequence of the error above):");
+        put("sum_crash", "Crash:", "Crash:");
+        put("notice_error", "Erro grave registrado por", "Serious error logged by");
         put("crash_copy", "Copiar relat\u00f3rio", "Copy report");
         put("crash_copied", "Relat\u00f3rio copiado", "Report copied");
     }
