@@ -79,6 +79,10 @@ public final class Modrinth {
         public final List<String> loaders;
         public final FileRef file;
         public final List<String[]> requiredDependencies;
+        public String type = "release";
+        public String date = "";
+        public long downloads;
+        public String changelog = "";
 
         public Version(String id, String projectId, String name, String number, List<String> loaders, FileRef file,
                 List<String[]> requiredDependencies) {
@@ -197,8 +201,75 @@ public final class Modrinth {
                         string(dependency.get("version_id"))});
             }
         }
-        return new Version(string(map.get("id")), string(map.get("project_id")), string(map.get("name")),
+        Version result = new Version(string(map.get("id")), string(map.get("project_id")), string(map.get("name")),
                 string(map.get("version_number")), versionLoaders, chosen, dependencies);
+        String type = string(map.get("version_type"));
+        result.type = type == null ? "release" : type;
+        String date = string(map.get("date_published"));
+        result.date = date == null ? "" : date.substring(0, Math.min(10, date.length()));
+        result.downloads = number(map.get("downloads"));
+        String changelog = string(map.get("changelog"));
+        result.changelog = changelog == null ? "" : changelog;
+        return result;
+    }
+
+    public static List<Version> versions(String projectId, List<String> loaders, boolean packs) throws IOException {
+        StringBuilder loaderList = new StringBuilder("[");
+        for (int i = 0; i < loaders.size(); i++) {
+            loaderList.append(i == 0 ? "" : ",").append('"').append(loaders.get(i)).append('"');
+        }
+        loaderList.append(']');
+        String url = API + "/project/" + encode(projectId) + "/version?game_versions=" + encode("[\"1.7.10\"]")
+                + (packs ? "" : "&loaders=" + encode(loaderList.toString()));
+        List<Version> result = new ArrayList<Version>();
+        for (Object raw : list(Json.parse(get(url)))) {
+            Version version = version((Map<?, ?>) raw, packs);
+            if (version != null) {
+                result.add(version);
+            }
+        }
+        return result;
+    }
+
+    public static Map<String, Version> identify(List<String> sha1s) throws IOException {
+        Map<String, Version> result = new java.util.HashMap<String, Version>();
+        if (sha1s.isEmpty()) {
+            return result;
+        }
+        StringBuilder body = new StringBuilder("{\"algorithm\":\"sha1\",\"hashes\":[");
+        for (int i = 0; i < sha1s.size(); i++) {
+            body.append(i == 0 ? "" : ",").append('"').append(sha1s.get(i)).append('"');
+        }
+        body.append("]}");
+        HttpURLConnection connection = (HttpURLConnection) new URL(API + "/version_files").openConnection();
+        connection.setConnectTimeout(TIMEOUT);
+        connection.setReadTimeout(TIMEOUT);
+        connection.setRequestMethod("POST");
+        connection.setDoOutput(true);
+        connection.setRequestProperty("User-Agent", USER_AGENT);
+        connection.setRequestProperty("Content-Type", "application/json");
+        try (OutputStream output = connection.getOutputStream()) {
+            output.write(body.toString().getBytes(StandardCharsets.UTF_8));
+        }
+        int code = connection.getResponseCode();
+        if (code != 200) {
+            connection.disconnect();
+            throw new IOException("HTTP " + code + " from api.modrinth.com");
+        }
+        try (InputStream input = connection.getInputStream()) {
+            Object raw = Json.parse(new String(input.readNBytes(8 * 1024 * 1024), StandardCharsets.UTF_8));
+            if (raw instanceof Map) {
+                for (Map.Entry<?, ?> entry : ((Map<?, ?>) raw).entrySet()) {
+                    Version version = version((Map<?, ?>) entry.getValue(), true);
+                    if (version != null) {
+                        result.put(String.valueOf(entry.getKey()), version);
+                    }
+                }
+            }
+        } finally {
+            connection.disconnect();
+        }
+        return result;
     }
 
     public static Version versionById(String versionId) throws IOException {
@@ -264,10 +335,25 @@ public final class Modrinth {
     public static final class Details {
         public final String body;
         public final List<String[]> gallery;
+        public final List<String> categories;
+        public final List<String[]> links;
+        public final String license;
+        public final String clientSide;
+        public final String serverSide;
+        public final String updated;
+        public final long followers;
 
-        public Details(String body, List<String[]> gallery) {
+        public Details(String body, List<String[]> gallery, List<String> categories, List<String[]> links,
+                String license, String clientSide, String serverSide, String updated, long followers) {
             this.body = body;
             this.gallery = gallery;
+            this.categories = categories;
+            this.links = links;
+            this.license = license;
+            this.clientSide = clientSide;
+            this.serverSide = serverSide;
+            this.updated = updated;
+            this.followers = followers;
         }
     }
 
@@ -281,7 +367,28 @@ public final class Modrinth {
                 gallery.add(new String[] {url, string(item.get("title"))});
             }
         }
-        return new Details(string(root.get("body")), gallery);
+        List<String> categories = new ArrayList<String>();
+        for (Object category : list(root.get("categories"))) {
+            categories.add(String.valueOf(category));
+        }
+        List<String[]> links = new ArrayList<String[]>();
+        String[][] keys = {{"source_url", "Source"}, {"issues_url", "Issues"}, {"wiki_url", "Wiki"},
+            {"discord_url", "Discord"}};
+        for (String[] key : keys) {
+            String value = string(root.get(key[0]));
+            if (value != null && value.startsWith("http")) {
+                links.add(new String[] {key[1], value});
+            }
+        }
+        String license = null;
+        if (root.get("license") instanceof Map) {
+            license = string(((Map<?, ?>) root.get("license")).get("id"));
+        }
+        String updated = string(root.get("updated"));
+        return new Details(string(root.get("body")), gallery, categories, links, license,
+                string(root.get("client_side")), string(root.get("server_side")),
+                updated == null ? "" : updated.substring(0, Math.min(10, updated.length())),
+                number(root.get("followers")));
     }
 
     public static String sha1(File file) throws IOException {
