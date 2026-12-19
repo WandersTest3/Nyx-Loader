@@ -88,7 +88,8 @@ public final class FabricModResolver {
         }
     }
 
-    public boolean addRoot(Path jar) throws IOException {
+    public boolean addRoot(Path original) throws IOException {
+        Path jar = OrnitheRemapper.convert(original, cacheDirectory);
         try (ZipFile zip = new ZipFile(jar.toFile())) {
             ZipEntry entry = zip.getEntry("fabric.mod.json");
             if (entry == null) {

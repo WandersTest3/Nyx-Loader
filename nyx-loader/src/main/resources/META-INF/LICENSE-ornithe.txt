@@ -1,0 +1,1 @@
+mappings/ornithe-to-legacy.txt.gz joins the Calamus intermediary mappings of Ornithe (OrnitheMC, CC0 1.0) with the Legacy Fabric intermediary mappings (Legacy Fabric, CC0 1.0) for Minecraft 1.7.10.

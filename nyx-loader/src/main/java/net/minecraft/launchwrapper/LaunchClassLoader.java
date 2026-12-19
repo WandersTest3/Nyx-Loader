@@ -53,6 +53,7 @@ public class LaunchClassLoader extends URLClassLoader implements GameLoader {
         addClassLoaderExclusion("dev.nyx.loader.");
         addClassLoaderExclusion("dev.nyx.api.");
         addClassLoaderExclusion("net.fabricmc.api.");
+        addClassLoaderExclusion("net.ornithemc.osl.");
         addClassLoaderExclusion("net.fabricmc.loader.");
         addClassLoaderExclusion("org.spongepowered.asm.");
         addClassLoaderExclusion("org.objectweb.asm.");

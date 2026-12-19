@@ -24,6 +24,10 @@ public final class Hooks {
         apiHook("beforeEntrypoints", game);
         loader.invokeEntrypoints("main", ModInitializer.class, ModInitializer::onInitialize);
         loader.invokeEntrypoints("client", ClientModInitializer.class, ClientModInitializer::onInitializeClient);
+        loader.invokeEntrypoints("init", net.ornithemc.osl.entrypoints.api.ModInitializer.class,
+                net.ornithemc.osl.entrypoints.api.ModInitializer::init);
+        loader.invokeEntrypoints("client-init", net.ornithemc.osl.entrypoints.api.client.ClientModInitializer.class,
+                net.ornithemc.osl.entrypoints.api.client.ClientModInitializer::initClient);
         apiHook("afterEntrypoints", game);
         NyxRuntime.log("Fabric entrypoints done");
     }

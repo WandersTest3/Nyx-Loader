@@ -59,7 +59,8 @@ public final class NyxMain {
         "legacy-fabric-lifecycle-events-v1-common", "legacy-fabric-lifecycle-events-v1-common-versioned",
         "legacy-fabric-keybinding-api-v1", "legacy-fabric-keybinding-api-v1-common",
         "legacy-fabric-keybinding-api-v1-common-versioned", "legacy-fabric-command-api-v1",
-        "legacy-fabric-networking-api-v1", "legacy-fabric-networking-api-v1-common", "legacy-fabric-logger-api-v1",
+        "legacy-fabric-networking-api-v1", "legacy-fabric-networking-api-v1-common", "legacy-fabric-permissions-api-v1",
+        "legacy-fabric-permissions-api-v1-common", "legacy-fabric-logger-api-v1",
         "legacy-fabric-resource-loader-v1", "legacy-fabric-resource-loader-v1-common"
     };
     private static final String FML_TWEAKER = "cpw.mods.fml.common.launcher.FMLTweaker";
@@ -322,6 +323,12 @@ public final class NyxMain {
                 "Legacy Fabric API implemented natively by Nyx", "Wanders_Test3", "https://github.com/WandersTest3/Nyx-Loader",
                 "https://github.com/WandersTest3/Nyx-Loader/issues", "Mod Test3 License V1.0", "assets/nyx/icon.png",
                 NATIVE_LEGACY_FABRIC_MODULES), self);
+        for (String osl : new String[] {"osl-entrypoints", "osl-resource-loader"}) {
+            resolver.addBuiltin(FabricModMetadata.builtin(osl, "OSL " + osl.substring(4) + " (Nyx)", "0.4.0",
+                    "Ornithe Standard Libraries module implemented natively by Nyx", "Wanders_Test3",
+                    "https://github.com/WandersTest3/Nyx-Loader", "https://github.com/WandersTest3/Nyx-Loader/issues",
+                    "Mod Test3 License V1.0", "assets/nyx/icon.png"), self);
+        }
         if (NyxLaunch.isForge()) {
             List<String> forbidden = new ArrayList<>();
             for (String module : FORGE_INCOMPATIBLE_MODULES) {

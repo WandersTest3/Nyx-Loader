@@ -4,7 +4,7 @@
 
 Mod loader client-side para Minecraft Java Edition. Em desenvolvimento.
 
-**Versão atual: 0.0.13**: Minecraft **1.7.10**, **Java 21**, mods **Forge** e mods **Fabric** (Legacy Fabric) juntos, além dos mods do Nyx.
+**Versão atual: 0.0.14**: Minecraft **1.7.10**, **Java 21**, mods **Forge** e mods **Fabric** (Legacy Fabric) juntos, além dos mods do Nyx.
 
 ## Como funciona
 
@@ -27,10 +27,16 @@ Desde a 0.0.10, quando o Forge 1.7.10 (10.13.4.1614) está nas bibliotecas, o Ny
 - Correções aplicadas ao Forge durante o carregamento: sem `SecurityManager` (removido do Java 21), `EnumHelper` e object holders via `Unsafe`/MethodHandles, Pack200 do Commons Compress para os binpatches, adaptadores `RemappingClassAdapter`/`RemappingMethodAdapter` para o ASM 9, visitantes ASM5 promovidos para ASM9, emulação de `Field.modifiers` para mods antigos e campos `static final` do Minecraft liberados para reflexão.
 - Com o Forge, o jogo usa os nomes SRG/MCP do Forge. Classes dos mods Fabric (e do próprio Nyx) são convertidas de intermediary para SRG ao carregar, incluindo strings de anotações e constantes, refmaps do Mixin e access wideners.
 - Mixins Fabric que não encaixam no código alterado pelo Forge não derrubam o jogo: o injetor é ignorado e o handler não usado é removido. A lista `config/nyx/forge-disabled-mixins.txt` desliga mixins específicos.
-- A Legacy Fabric API é do próprio Nyx (ver 0.0.13) e funciona igual com e sem Forge. Módulos do jar oficial que substituem registros (registry-sync, block, item, entity, biome, effect, enchantment) não existem no Nyx; mods Fabric que dependem deles mostram o motivo no log.
+- A Legacy Fabric API é do próprio Nyx (ver 0.0.13 e 0.0.14) e funciona igual com e sem Forge. Módulos do jar oficial que substituem registros (registry-sync, block, item, entity, biome, effect, enchantment) não existem no Nyx; mods Fabric que dependem deles mostram o motivo no log.
 - Sem o Forge nas bibliotecas, o Nyx volta ao modo só Fabric da 0.0.4 e avisa no log quando encontra um mod Forge.
 - O ModMenu lista mods Forge (tag verde), Fabric (laranja) e Nyx (azul).
 - Na primeira execução com Forge, o Nyx cria `config/splash.properties` com `enabled=false`, porque a tela de splash do Forge costuma travar em launchers Android.
+
+## Novidades da 0.0.14
+
+- **Mods do Ornithe (OSL)**: mods que usam os nomes do Ornithe (`net.minecraft.unmapped.C_...`, `m_...`, `f_...`) são convertidos ao carregar para os nomes do Nyx (classes, métodos, campos, strings de anotações, refmaps e configs de mixin), com a tabela Calamus 1.7.10 embutida no jar. O resultado fica em `.nyx/nested/ornithe/`. O Nyx fornece os módulos `osl-entrypoints` (`init`, `client-init`, `server-init`: `ModInitializer`, `ClientModInitializer`, `ServerModInitializer`) e `osl-resource-loader` (texturas e traduções do mod são carregadas automaticamente). Na conversão, `Logger.info/debug/...(String, Object...)` do log4j recente são trocados pela forma com array que o log4j 2.0-beta9 do 1.7.10 tem, e `Int2ObjectOpenHashMap`, `Object2ObjectOpenHashMap`, `ObjectArrayList` e `ObjectOpenHashSet` do fastutil viram as classes equivalentes de `java.util`.
+- **Rede do cliente** (Legacy Fabric API): `ClientPlayNetworking`, `ClientPlayConnectionEvents` (`INIT`, `JOIN`, `DISCONNECT`) e `C2SPlayChannelEvents`, com e sem Forge.
+- **Permissões** (Legacy Fabric API): `PermissionsApiHolder`, `PlayerPermissionsApi` e `PermissibleCommandSource` (o jogador implementa a interface; sem API registrada vale o nível de operador 2).
 
 ## Novidades da 0.0.13
 
@@ -183,17 +189,18 @@ A saída fica em `dist/`. O GitHub Actions faz o mesmo a cada push e, ao enviar 
 
 O `Nyx-1.7.10.json` tem a versão vanilla no patch `game` e o Nyx no patch `nyx` (`mainClass` `dev.nyx.loader.launch.NyxMain`, `javaVersion` 21).
 
-## Limitações da 0.0.13
+## Limitações da 0.0.14
 
 - Somente Minecraft 1.7.10 e somente cliente.
 - Forge: testado com Biomes O' Plenty 2.1.0, JourneyMap, Et Futurum Requiem, ArchaicFix, BugTorch, EntityCulling, AppleCore, ItemPhysic e mods Fabric juntos. Coremods que dependem de detalhes do LaunchWrapper original ou do Java 8 podem falhar. Mixins de mods Forge que alteram classes do FML carregadas antes do Mixin (fase PREINIT) são ignorados com aviso no log. GTNHLib 0.12 e outros mods que exigem LWJGL 3 (lwjgl3ify) não funcionam.
-- Legacy Fabric API do Nyx: não tem os módulos de registros (registry-sync, block, item, entity, biome, effect, enchantment), command-api-v2, permissions, rede do lado do cliente (`ClientPlayNetworking`) nem os eventos de chunk/entidade. `ServerPlayNetworking.canSend` sempre responde que pode enviar. Os eventos de tick do mundo no cliente rodam no início e no fim de `WorldClient.tick`.
-- Mods Fabric que dependem da OSL (Ornithe) não são suportados.
+- Legacy Fabric API do Nyx: não tem os módulos de registros (registry-sync, block, item, entity, biome, effect, enchantment), command-api-v2 (biblioteca de comandos Sponge usada por mods de servidor como taterlib) nem os eventos de chunk/entidade. As permissões não são ligadas aos comandos do jogo, só à API. `ServerPlayNetworking.canSend` sempre responde que pode enviar. Os eventos de tick do mundo no cliente rodam no início e no fim de `WorldClient.tick`.
+- OSL: só `osl-entrypoints` e `osl-resource-loader`. Mods Ornithe que usam outros módulos da OSL (rede, ciclo de vida, config...) não carregam. Só foi testado o Thorough Keybindings.
 - Precisa de Java 21 ou mais novo.
 - Mods Fabric precisam ser feitos para 1.7.10 (Legacy Fabric). Mods para outras versões são recusados pelo `depends` ou falham ao carregar.
 - Resolução de dependências simplificada: em cada id fica a maior versão compatível. Mods dentro de outros (jar-in-jar) que não servem para 1.7.10 são ignorados.
 - Mods baixados que registram conteúdo na inicialização, são do Forge ou têm mixins que não podem ser aplicados ao vivo só carregam depois de reiniciar o Minecraft.
 - A recuperação de crash não cobre crashes durante a abertura do jogo nem `OutOfMemoryError`.
+- Testado em Linux com Java 21 (0.0.14): Thorough Keybindings (Ornithe) com e sem Forge, abrindo a tela de controles com as teclas de debug configuráveis; eventos de conexão do cliente (`INIT`, `JOIN`, `DISCONNECT`) e canais de rede registrados ao entrar e sair de um mundo, com e sem Forge.
 - Testado em Linux com Java 21 (0.0.13): sem Forge e com Forge, Night Vision (tecla e tick), Repair Commands (comando no mundo), Crash Assistant (mensagem ao entrar), Zume (teclas e traduções), Omnilook, Exit Confirmation, Particle Rain e ModernKeyBinding; mundo criado e carregado. O decodificador WebP deu o mesmo resultado do `golang.org/x/image/webp` em imagens com e sem perda, com alfa e paleta. Em launchers Android ainda não foi testado.
 
 ## Licença

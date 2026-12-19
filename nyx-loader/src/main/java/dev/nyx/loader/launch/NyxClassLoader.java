@@ -19,7 +19,7 @@ public final class NyxClassLoader extends URLClassLoader implements GameLoader {
     private static final String[] PARENT_ONLY = {
         "java.", "javax.", "jdk.", "sun.", "com.sun.", "org.xml.", "org.w3c.",
         "dev.nyx.loader.", "dev.nyx.api.", "net.fabricmc.api.", "net.fabricmc.loader.",
-        "org.spongepowered.asm.", "org.objectweb.asm.", "org.lwjgl.", "org.apache.logging.log4j."
+        "org.spongepowered.asm.", "org.objectweb.asm.", "net.ornithemc.osl.", "org.lwjgl.", "org.apache.logging.log4j."
     };
 
     private static final String[] GAME_SIDE_FROM_PARENT = {

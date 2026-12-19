@@ -13,6 +13,10 @@ public class class_1600 {
         return null;
     }
 
+    public class_1845 method_2960() {
+        return null;
+    }
+
     public class_1657 method_5572() {
         return null;
     }

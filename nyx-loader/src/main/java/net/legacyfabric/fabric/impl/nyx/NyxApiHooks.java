@@ -6,8 +6,11 @@ import net.legacyfabric.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.legacyfabric.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.legacyfabric.fabric.impl.client.keybinding.KeyBindingRegistryImpl;
 import net.legacyfabric.fabric.impl.command.CommandRegistryImpl;
+import net.legacyfabric.fabric.impl.networking.NyxClientNetworking;
 import net.legacyfabric.fabric.impl.networking.NyxServerNetworking;
 import net.minecraft.class_1600;
+import net.minecraft.class_1845;
+import net.minecraft.class_2015;
 import net.minecraft.class_2107;
 import net.minecraft.class_478;
 import net.minecraft.class_663;
@@ -122,5 +125,35 @@ public final class NyxApiHooks {
             report("custom payload", error);
             return false;
         }
+    }
+
+    public static void clientJoined(Object handler) {
+        try {
+            NyxClientNetworking.joined((class_1845) handler);
+        } catch (Throwable error) {
+            report("client join", error);
+        }
+    }
+
+    public static void clientDisconnected(Object handler) {
+        try {
+            NyxClientNetworking.disconnected((class_1845) handler);
+        } catch (Throwable error) {
+            report("client disconnect", error);
+        }
+    }
+
+    public static boolean clientCustomPayload(Object handler, Object packet) {
+        try {
+            return NyxClientNetworking.receive((class_1845) handler, (class_2015) packet);
+        } catch (Throwable error) {
+            report("client custom payload", error);
+            return false;
+        }
+    }
+
+    public static boolean hasPermission(Object player, String permission) {
+        return net.legacyfabric.fabric.api.permission.v1.PermissionsApiHolder.getPlayerPermissionsApi()
+                .hasPermission((class_798) player, permission);
     }
 }

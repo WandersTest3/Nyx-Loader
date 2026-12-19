@@ -47,6 +47,9 @@ final class GamePatcher {
     private static final String CLIENT_WORLD = "net/minecraft/class_478";
     private static final String PLAYER_MANAGER = "net/minecraft/class_743";
     private static final String PLAY_HANDLER = "net/minecraft/class_2107";
+    private static final String PLAYER = "net/minecraft/class_798";
+    private static final String PERMISSIBLE = "net/legacyfabric/fabric/api/permission/v1/PermissibleCommandSource";
+    private static final String CLIENT_HANDLER = "net/minecraft/class_1845";
     private static final String OBJECT_HOOK = "(Ljava/lang/Object;)V";
 
     private GamePatcher() {
@@ -84,6 +87,12 @@ final class GamePatcher {
             }
             if (name.equals(names.map(PLAY_HANDLER))) {
                 return patchPlayHandler(bytes);
+            }
+            if (name.equals(names.map(PLAYER))) {
+                return patchPlayer(bytes);
+            }
+            if (name.equals(names.map(CLIENT_HANDLER))) {
+                return patchClientHandler(bytes);
             }
             return bytes;
         } catch (RuntimeException error) {
@@ -368,6 +377,50 @@ final class GamePatcher {
                 list.add(new InsnNode(Opcodes.RETURN));
                 list.add(proceed);
                 method.instructions.insert(list);
+            }
+        }
+        return write(node);
+    }
+
+    private static byte[] patchPlayer(byte[] bytes) {
+        ClassNode node = read(bytes);
+        if (!node.interfaces.contains(PERMISSIBLE)) {
+            node.interfaces.add(PERMISSIBLE);
+        }
+        MethodNode method = new MethodNode(Opcodes.ACC_PUBLIC, "hasPermission", "(Ljava/lang/String;)Z", null, null);
+        method.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        method.instructions.add(new VarInsnNode(Opcodes.ALOAD, 1));
+        method.instructions.add(call(API, "hasPermission", "(Ljava/lang/Object;Ljava/lang/String;)Z"));
+        method.instructions.add(new InsnNode(Opcodes.IRETURN));
+        node.methods.add(method);
+        return write(node);
+    }
+
+    private static byte[] patchClientHandler(byte[] bytes) {
+        ClassNode node = read(bytes);
+        RuntimeNames names = NyxLaunch.names();
+        String payload = names.method("method_7569");
+        String join = names.method("method_7580");
+        String disconnect = names.method("method_7456");
+        String cleanup = names.method("method_6842");
+        String payloadDesc = "(L" + names.map("net/minecraft/class_2015") + ";)V";
+        for (MethodNode method : node.methods) {
+            if (payload.equals(method.name) && payloadDesc.equals(method.desc)) {
+                InsnList list = new InsnList();
+                LabelNode proceed = new LabelNode();
+                list.add(new VarInsnNode(Opcodes.ALOAD, 0));
+                list.add(new VarInsnNode(Opcodes.ALOAD, 1));
+                list.add(call(API, "clientCustomPayload", "(Ljava/lang/Object;Ljava/lang/Object;)Z"));
+                list.add(new JumpInsnNode(Opcodes.IFEQ, proceed));
+                list.add(new InsnNode(Opcodes.RETURN));
+                list.add(proceed);
+                method.instructions.insert(list);
+            } else if (join.equals(method.name) && method.desc.endsWith(")V") && method.desc.startsWith("(L")) {
+                atReturns(method, API, "clientJoined");
+            } else if (disconnect.equals(method.name) && method.desc.endsWith(")V") && method.desc.startsWith("(L")) {
+                atHead(method, "clientDisconnected", 0);
+            } else if (cleanup.equals(method.name) && "()V".equals(method.desc)) {
+                atHead(method, "clientDisconnected", 0);
             }
         }
         return write(node);
