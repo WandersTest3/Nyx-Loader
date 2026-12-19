@@ -19,7 +19,9 @@ import org.objectweb.asm.tree.VarInsnNode;
 final class GamePatcher {
 
     private static final String MINECRAFT = "net/minecraft/class_1600";
-    private static final String MAIN_MENU = "net/minecraft/class_624";
+    private static final String RENDERER = "net/minecraft/class_524";
+    private static final String RENDER_METHOD = "method_1331";
+    private static final String MOUSE_INPUT = "method_1035";
     private static final String SCREEN = "net/minecraft/class_388";
     private static final String BRAND = "net/minecraft/client/ClientBrandRetriever";
     private static final String HOOKS = "dev/nyx/loader/Hooks";
@@ -64,8 +66,11 @@ final class GamePatcher {
             if (name.equals(names.map(MINECRAFT))) {
                 return patchMinecraft(bytes);
             }
-            if (name.equals(names.map(MAIN_MENU))) {
-                return patchMainMenu(bytes, MENU);
+            if (name.equals(names.map(RENDERER))) {
+                return patchRenderer(bytes);
+            }
+            if (name.equals(names.map(SCREEN))) {
+                return patchScreen(bytes);
             }
             if (name.equals(names.map(PACKS))) {
                 return patchMainMenu(bytes, PACK_HOOK);
@@ -246,6 +251,45 @@ final class GamePatcher {
         }
         if (!draw || !click) {
             NyxRuntime.log("Mod menu button not installed: draw=" + draw + " click=" + click);
+        }
+        return write(node);
+    }
+
+    private static byte[] patchRenderer(byte[] bytes) {
+        ClassNode node = read(bytes);
+        String methodName = NyxLaunch.names().method(RENDER_METHOD);
+        boolean patched = false;
+        for (MethodNode method : node.methods) {
+            if (methodName.equals(method.name) && "(F)V".equals(method.desc)) {
+                atReturns(method, MENU, "overlay");
+                patched = true;
+            }
+        }
+        if (!patched) {
+            NyxRuntime.log("Mod menu button not installed: renderer hook missing");
+        }
+        return write(node);
+    }
+
+    private static byte[] patchScreen(byte[] bytes) {
+        ClassNode node = read(bytes);
+        String methodName = NyxLaunch.names().method(MOUSE_INPUT);
+        boolean patched = false;
+        for (MethodNode method : node.methods) {
+            if (methodName.equals(method.name) && "()V".equals(method.desc)) {
+                InsnList list = new InsnList();
+                LabelNode proceed = new LabelNode();
+                list.add(new VarInsnNode(Opcodes.ALOAD, 0));
+                list.add(new MethodInsnNode(Opcodes.INVOKESTATIC, MENU, "mouse", "(Ljava/lang/Object;)Z", false));
+                list.add(new JumpInsnNode(Opcodes.IFEQ, proceed));
+                list.add(new InsnNode(Opcodes.RETURN));
+                list.add(proceed);
+                method.instructions.insert(list);
+                patched = true;
+            }
+        }
+        if (!patched) {
+            NyxRuntime.log("Mod menu button not installed: screen hook missing");
         }
         return write(node);
     }
