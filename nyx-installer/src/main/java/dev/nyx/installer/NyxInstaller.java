@@ -21,6 +21,8 @@ import java.util.Map;
 public final class NyxInstaller {
     static final String DEFAULT_INDEX = "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/main/launcher/index.json";
 
+    static final String FALLBACK_INDEX = "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.14/launcher/index.json";
+
     private static final HttpClient HTTP = HttpClient.newBuilder()
             .followRedirects(HttpClient.Redirect.NORMAL)
             .connectTimeout(Duration.ofSeconds(30))
@@ -41,7 +43,7 @@ public final class NyxInstaller {
                 fail("Unexpected argument: " + arg);
             }
             String key = arg.substring(2);
-            if (key.equals("list")) {
+            if (key.equals("list") || key.equals("no-profile")) {
                 options.put(key, "true");
             } else {
                 if (i + 1 >= args.length) {
@@ -51,8 +53,17 @@ public final class NyxInstaller {
             }
         }
 
-        String indexUrl = options.getOrDefault("index", DEFAULT_INDEX);
-        List<Object> versions = Json.array(Json.object(Json.parse(get(indexUrl))).get("versions"));
+        String indexText;
+        if (options.containsKey("index")) {
+            indexText = get(options.get("index"));
+        } else {
+            try {
+                indexText = get(DEFAULT_INDEX);
+            } catch (IOException e) {
+                indexText = get(FALLBACK_INDEX);
+            }
+        }
+        List<Object> versions = Json.array(Json.object(Json.parse(indexText)).get("versions"));
 
         if (options.containsKey("list")) {
             for (Object item : versions) {
