@@ -217,3 +217,7 @@ O JSON do FCL baixa `nyx-loader` de `maven/dev/nyx/nyx-loader/<versão>/` (via `
 - Fabric Mixin, ASM e os mapeamentos intermediary do Legacy Fabric são baixados pelo launcher a partir dos repositórios oficiais; não são redistribuídos aqui.
 - O decodificador WebP (`dev.nyx.loader.webp`) é uma conversão para Java do `golang.org/x/image` (BSD-3-Clause); a licença está em `META-INF/LICENSE-webp.txt` no jar.
 - As classes `net.legacyfabric.*` do Nyx foram escritas do zero com as mesmas assinaturas públicas da Legacy Fabric API (Apache-2.0).
+
+## Instalador e formato aberto (0.0.14)
+
+`dist/NyxInstaller-0.0.14.jar` instala o Nyx em qualquer `.minecraft` (`java -jar NyxInstaller-0.0.14.jar --mc-dir <pasta>`). O formato lido por launchers está em `launcher/README.md`.

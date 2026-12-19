@@ -13,6 +13,7 @@
     <modules>
         <module>nyx-mc171-stubs</module>
         <module>nyx-loader</module>
+        <module>nyx-installer</module>
         <module>examples/fps-counter</module>
         <module>examples/fabric-example</module>
         <module>examples/hello-nyx</module>
