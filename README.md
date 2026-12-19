@@ -1,25 +1,25 @@
 # Nyx Loader
 
-Mod loader client-side para Minecraft Java Edition. Em desenvolvimento.
+Client-side mod loader for Minecraft Java Edition. In development.
 
-**Versão atual: 0.0.2** — suporta apenas o Minecraft **1.7.10**, com **Java 8**.
+**Current version: 0.0.2** — supports only Minecraft **1.7.10**, with **Java 8**.
 
-## Como funciona
+## How it works
 
-O Nyx roda sobre o LaunchWrapper 1.12 (`net.minecraft.launchwrapper.Launch`), o mesmo mecanismo usado pelo Forge nessa versão.
+Nyx runs on top of LaunchWrapper 1.12 (`net.minecraft.launchwrapper.Launch`), the same mechanism Forge uses in that version.
 
-1. O launcher inicia o jogo com `net.minecraft.launchwrapper.Launch` e `--tweakClass dev.nyx.loader.NyxTweaker`.
-2. O `NyxTweaker` registra o transformador de bytecode, procura mods em `<pasta do jogo>/mods/*.jar` e repassa a execução para `net.minecraft.client.main.Main`.
-3. O `NyxClassTransformer` injeta dois hooks na classe do jogo (`bao`) usando ASM:
-   - fim da inicialização (`ag()V`), onde os mods são inicializados;
-   - início de cada tick do cliente (`p()V`).
-4. Se os métodos esperados não forem encontrados (outro build do jogo), o hook não é aplicado e um aviso aparece no log.
+1. The launcher starts the game with `net.minecraft.launchwrapper.Launch` and `--tweakClass dev.nyx.loader.NyxTweaker`.
+2. `NyxTweaker` registers the bytecode transformer, looks for mods in `<game folder>/mods/*.jar` and hands execution over to `net.minecraft.client.main.Main`.
+3. `NyxClassTransformer` injects two hooks into the game class (`bao`) using ASM:
+   - end of initialization (`ag()V`), where the mods are initialized;
+   - start of each client tick (`p()V`).
+4. If the expected methods are not found (another build of the game), the hook is not applied and a warning appears in the log.
 
-Os nomes ofuscados acima foram verificados no `client.jar` do Minecraft 1.7.10 (sha1 `e80d9b3bf5085002218d4be59e668bac718abbc6`).
+The obfuscated names above were verified in the `client.jar` of Minecraft 1.7.10 (sha1 `e80d9b3bf5085002218d4be59e668bac718abbc6`).
 
-## Criando um mod
+## Creating a mod
 
-Estrutura mínima do `.jar`:
+Minimal structure of the `.jar`:
 
 ```
 nyx.mod.properties
@@ -35,7 +35,7 @@ version=0.0.1
 entrypoint=seu.pacote.MeuMod
 ```
 
-`id` aceita apenas `a-z`, `0-9`, `_` e `-`. `name` e `version` são opcionais.
+`id` accepts only `a-z`, `0-9`, `_` and `-`. `name` and `version` are optional.
 
 ```java
 public class MeuMod implements NyxMod {
@@ -50,47 +50,47 @@ public class MeuMod implements NyxMod {
 }
 ```
 
-API da 0.0.2 (`dev.nyx.api.Nyx`): `onClientTick(Runnable)`, `getGameDirectory()`, `getModsDirectory()`, `isModLoaded(String)`, `log(String)`.
+API of 0.0.2 (`dev.nyx.api.Nyx`): `onClientTick(Runnable)`, `getGameDirectory()`, `getModsDirectory()`, `isModLoaded(String)`, `log(String)`.
 
-Classes do LWJGL 2 (`Display`, `Keyboard`, `Mouse`, `GL11`) podem ser usadas diretamente. Classes do Minecraft são ofuscadas nesta versão e ainda não há camada de mapeamentos.
+LWJGL 2 classes (`Display`, `Keyboard`, `Mouse`, `GL11`) can be used directly. Minecraft classes are obfuscated in this version and there is no mapping layer yet.
 
-Dependências do mod (escopo `provided`): `dev.nyx:nyx-loader` e `org.lwjgl.lwjgl:lwjgl:2.9.1`. Veja `examples/`.
+Mod dependencies (`provided` scope): `dev.nyx:nyx-loader` and `org.lwjgl.lwjgl:lwjgl:2.9.1`. See `examples/`.
 
-## Exemplos
+## Examples
 
-- `examples/hello-nyx`: escreve no log e muda o título da janela.
-- `examples/session-timer`: mostra o tempo de sessão no título da janela, atualizado pelo hook de tick.
-- `examples/log-probe`: cria `logs/nyx-probe.log` na pasta do jogo (versão, Java, pasta e ticks), útil para confirmar que o Nyx está rodando.
+- `examples/hello-nyx`: writes to the log and changes the window title.
+- `examples/session-timer`: shows the session time in the window title, updated by the tick hook.
+- `examples/log-probe`: creates `logs/nyx-probe.log` in the game folder (version, Java, folder and ticks), useful to confirm that Nyx is running.
 
-## Compilar
+## Build
 
-Requer JDK 17 ou superior, Maven e Python 3.
+Requires JDK 17 or higher, Maven and Python 3.
 
 ```
 mvn package
 bash scripts/package-release.sh 0.0.2
 ```
 
-A saída fica em `dist/`. O GitHub Actions faz o mesmo a cada push e, ao enviar uma tag `v*`, publica um Release.
+The output goes to `dist/`. GitHub Actions does the same on every push and, when a `v*` tag is pushed, publishes a Release.
 
-## Instalar no Fold Craft Launcher (FCL)
+## Install on Fold Craft Launcher (FCL)
 
-1. No FCL, instale o Minecraft **1.7.10** normal com o nome **Nyx-1.7.10** e abra-o uma vez.
-2. Baixe `Nyx-0.0.2-install.zip` na página de Releases.
-3. Extraia o zip na pasta do jogo do FCL (a que contém `versions` e `libraries`), mesclando as pastas e substituindo o `Nyx-1.7.10.json`.
-4. Atualize a lista de versões, selecione **Nyx-1.7.10** e use Java 8.
-5. Os mods de exemplo vão para `versions/Nyx-1.7.10/mods` (versão isolada). Sem isolamento, copie para `mods/` na raiz.
-6. Procure linhas começando com `[Nyx]` no log, ou o arquivo `logs/nyx-probe.log`.
+1. In FCL, install the normal Minecraft **1.7.10** with the name **Nyx-1.7.10** and open it once.
+2. Download `Nyx-0.0.2-install.zip` from the Releases page.
+3. Extract the zip into the FCL game folder (the one containing `versions` and `libraries`), merging the folders and replacing `Nyx-1.7.10.json`.
+4. Refresh the version list, select **Nyx-1.7.10** and use Java 8.
+5. The example mods go to `versions/Nyx-1.7.10/mods` (isolated version). Without isolation, copy them to `mods/` in the root.
+6. Look for lines starting with `[Nyx]` in the log, or the file `logs/nyx-probe.log`.
 
-O `Nyx-1.7.10.json` usa o formato do FCL: a versão vanilla fica no patch `game` e o Nyx (LaunchWrapper, ASM e `nyx-loader`) no patch `nyx`, com `mainClass` `net.minecraft.launchwrapper.Launch` e `--tweakClass dev.nyx.loader.NyxTweaker` nos argumentos.
+`Nyx-1.7.10.json` uses FCL's format: the vanilla version goes in the `game` patch and Nyx (LaunchWrapper, ASM and `nyx-loader`) in the `nyx` patch, with `mainClass` `net.minecraft.launchwrapper.Launch` and `--tweakClass dev.nyx.loader.NyxTweaker` in the arguments.
 
-## Limitações da 0.0.2
+## Limitations of 0.0.2
 
-- Somente Minecraft 1.7.10 e somente cliente.
-- Sem camada de mapeamentos e sem hooks de renderização ou GUI.
-- Sem verificação de dependências entre mods.
-- Testado em Linux com Java 8; ainda não testado em launchers Android.
+- Only Minecraft 1.7.10 and only the client.
+- No mapping layer and no rendering or GUI hooks.
+- No dependency checking between mods.
+- Tested on Linux with Java 8; not yet tested on Android launchers.
 
-## Licença
+## License
 
-Veja `License.txt`.
+See `License.txt`.
