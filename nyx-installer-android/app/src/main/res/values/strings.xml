@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Nyx Installer</string>
+    <string name="title">Nyx Loader</string>
+    <string name="subtitle">Forge and Fabric together</string>
+    <string name="minecraft">Minecraft version</string>
+    <string name="loader">Nyx Loader version</string>
+    <string name="launcher">Launcher</string>
+    <string name="latest">%1$s (latest)</string>
+    <string name="forge">Include Forge (Forge and Fabric mods)</string>
+    <string name="install">Install</string>
+    <string name="installing">Installing…</string>
+    <string name="retry">Try again</string>
+    <string name="loading">Loading versions…</string>
+    <string name="ready">Choose the options and tap Install.</string>
+    <string name="open_launcher">Open %1$s</string>
+    <string name="change_folder">Choose another folder</string>
+    <string name="fcl_shared">FCL (shared folder)</string>
+    <string name="fcl_private">FCL (private folder)</string>
+    <string name="zalith2">Zalith Launcher 2</string>
+    <string name="zalith">Zalith Launcher</string>
+    <string name="pojav">PojavLauncher</string>
+    <string name="amethyst">Amethyst</string>
+    <string name="other">Other launcher</string>
+    <string name="json">Save only the JSON</string>
+    <string name="folder_title">Allow access to the folder</string>
+    <string name="folder_fcl">The next screen opens in FCL/.minecraft. Tap \"Use this folder\" and then \"Allow\".\n\nIf another folder opens, go to FCL &gt; .minecraft before confirming.</string>
+    <string name="folder_app">The next screen opens in the %1$s folder. Tap \"Use this folder\" and then \"Allow\".</string>
+    <string name="folder_menu">On the next screen:\n\n1. Tap the ☰ menu at the top left.\n2. Choose %1$s.\n3. Tap \"Use this folder\" and then \"Allow\".</string>
+    <string name="error_wrong">That folder is not from %1$s. Tap Install and choose its folder.</string>
+    <string name="folder_other">On the next screen, open the .minecraft folder of your launcher. Tap \"Use this folder\" and then \"Allow\".</string>
+    <string name="continue_button">Continue</string>
+    <string name="cancel">Cancel</string>
+    <string name="step_version">Downloading the version…</string>
+    <string name="step_files">Writing the files…</string>
+    <string name="done_fcl">Nyx installed. In FCL, refresh the version list and choose %1$s.</string>
+    <string name="done_profile">Nyx installed. Close and reopen the launcher and choose the profile %1$s.</string>
+    <string name="done_version">Nyx installed. Refresh the version list and choose %1$s. Use Java 21.</string>
+    <string name="done_json">File saved. It goes in versions/%1$s, inside the .minecraft folder of the launcher.</string>
+    <string name="mods_hint">Mods go in versions/%1$s/mods.</string>
+    <string name="error_index">Could not load the versions. Check your internet connection. (%1$s)</string>
+    <string name="error_install">Installation failed: %1$s</string>
+    <string name="error_folder">The .minecraft folder was not found there. Open the launcher once and choose its .minecraft folder.</string>
+    <string name="error_picker">This phone has no folder picker. Choose \"Save only the JSON\".</string>
+    <string name="error_variant">This version does not have that option.</string>
+</resources>

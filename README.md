@@ -38,7 +38,7 @@ Desde a 0.0.10, quando o Forge 1.7.10 (10.13.4.1614) está nas bibliotecas, o Ny
 - **Página de mods**: páginas de 20 com anterior/próxima, abas Descrição, Galeria e Versões, qualquer versão antiga para 1.7.10 pode ser baixada, notas de cada versão, galeria ampliada, links, barras de rolagem e aviso de instalado (por SHA-1). Trocar de versão apaga o arquivo anterior.
 - **Carregar mods com o jogo aberto**: mods Forge e Fabric só de cliente entram na hora, até dentro do mundo. Mods que adicionam blocos, itens ou biomas perguntam **Carregar agora** ou **Mais tarde**; o preparo acontece enquanto se joga, depois o Nyx pede para voltar ao menu e aplica sem fechar o jogo. Arquivos novos colocados em `mods/` aparecem no botão **Novos mods** da tela de mods. Coremods, mixins de mods Forge, access transformers e bibliotecas embutidas continuam exigindo reinício, e a tela diz o motivo.
 - **Botão Mods** em todas as telas do jogo (menus, opções, pausa), menos em telas de outros mods e nas interfaces do jogo (inventário, baús, chat, placas).
-- **Instalador com janela** (`installer/NyxInstaller-0.0.15.exe` e `.jar`).
+- **Instalador**: app Android (`installer/NyxInstaller-0.0.15.apk`) e janela para PC (`.exe` e `.jar`).
 
 ## Novidades da 0.0.14
 
@@ -188,6 +188,8 @@ A saída fica em `dist/`. O GitHub Actions faz o mesmo a cada push e, ao enviar 
 
 ## Instalar no Fold Craft Launcher (FCL)
 
+O jeito mais fácil é o app `installer/NyxInstaller-0.0.15.apk`. Para fazer à mão:
+
 1. No FCL, instale o Minecraft **1.7.10** normal com o nome **Nyx-1.7.10** e abra-o uma vez.
 2. Copie `Nyx-1.7.10.json` (pasta `dist/`, com Forge) ou `Nyx-1.7.10-fabric-only.json` (sem Forge) para `versions/Nyx-1.7.10/` com o nome `Nyx-1.7.10.json`.
 3. Nas configurações da versão, escolha **Java 21**.
@@ -208,7 +210,7 @@ O `Nyx-1.7.10.json` tem a versão vanilla no patch `game` e o Nyx no patch `nyx`
 - Resolução de dependências simplificada: em cada id fica a maior versão compatível. Mods dentro de outros (jar-in-jar) que não servem para 1.7.10 são ignorados.
 - Coremods, mods Forge com mixins ou access transformer e mods com bibliotecas embutidas só carregam depois de reiniciar o Minecraft. Dos 42 mods Forge mais baixados analisados, 17 entram sem reiniciar.
 - Mods que dependem de bibliotecas nativas de PC (como o Distant Horizons no Android) não passam a funcionar; o Nyx só mostra a causa.
-- Testado em Linux com Java 21 (0.0.15): Storage Drawers, Mantle, Nature's Compass e Biomes O' Plenty aplicados com o jogo aberto; Neat e FPS Reducer carregados dentro do mundo; Perspective Nametag e Exit Confirmation (Fabric) carregados dentro do mundo. O instalador foi testado em Linux; o `.exe` e as instâncias do Prism/MultiMC não foram executados no Windows.
+- Testado em Linux com Java 21 (0.0.15): Storage Drawers, Mantle, Nature's Compass e Biomes O' Plenty aplicados com o jogo aberto; Neat e FPS Reducer carregados dentro do mundo; Perspective Nametag e Exit Confirmation (Fabric) carregados dentro do mundo. O app Android foi testado em um Android 11 emulado, com os provedores de pasta do FCL, do Zalith Launcher 2 e do PojavLauncher. O instalador de PC foi testado em Linux; o `.exe` e as instâncias do Prism/MultiMC não foram executados no Windows.
 - A recuperação de crash não cobre crashes durante a abertura do jogo nem `OutOfMemoryError`.
 - Testado em Linux com Java 21 (0.0.14): Thorough Keybindings (Ornithe) com e sem Forge, abrindo a tela de controles com as teclas de debug configuráveis; eventos de conexão do cliente (`INIT`, `JOIN`, `DISCONNECT`) e canais de rede registrados ao entrar e sair de um mundo, com e sem Forge.
 - Testado em Linux com Java 21 (0.0.13): sem Forge e com Forge, Night Vision (tecla e tick), Repair Commands (comando no mundo), Crash Assistant (mensagem ao entrar), Zume (teclas e traduções), Omnilook, Exit Confirmation, Particle Rain e ModernKeyBinding; mundo criado e carregado. O decodificador WebP deu o mesmo resultado do `golang.org/x/image/webp` em imagens com e sem perda, com alfa e paleta. Em launchers Android ainda não foi testado.
@@ -238,5 +240,16 @@ Abra `installer/NyxInstaller-0.0.15.exe` (Windows) ou o `.jar` (qualquer sistema
 | Prism Launcher, MultiMC | instância `Nyx-1.7.10` |
 | HMCL, outro | versão `Nyx-1.7.10` em `.minecraft/versions` |
 | Android / FCL | só o arquivo `Nyx-1.7.10.json` |
+
+No celular, instale `installer/NyxInstaller-0.0.15.apk` (Android 8 ou mais novo) e escolha as mesmas três opções. O app grava direto na pasta do launcher, sem root; na primeira vez o Android pede para confirmar a pasta.
+
+| Launcher no Android | O que é criado |
+| --- | --- |
+| FCL (pasta compartilhada ou privada) | versão `Nyx-1.7.10` com pasta isolada |
+| Zalith Launcher 1 e 2 | versão `Nyx-1.7.10` |
+| PojavLauncher, Amethyst | versão e perfil `Nyx-1.7.10` |
+| Outro launcher | versão `Nyx-1.7.10` na pasta `.minecraft` escolhida |
+
+Só aparecem na lista os launchers instalados. O código fica em `nyx-installer-android/` (`gradle assembleRelease`; a assinatura vem de `signing.properties`, que não fica no repositório).
 
 A lista de versões vem de `launcher/index.json` da branch `v*` mais nova. Pelo terminal: `java -jar NyxInstaller-0.0.15.jar --help`. O formato lido por launchers está em `launcher/README.md`.

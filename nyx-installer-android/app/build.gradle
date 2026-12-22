@@ -1,0 +1,66 @@
+plugins {
+    id 'com.android.application'
+}
+
+def shared = layout.buildDirectory.dir('generated/shared')
+
+tasks.register('copyShared', Sync) {
+    from('../../nyx-installer/src/main/java') {
+        include '**/Json.java', '**/Net.java', '**/Catalog.java'
+    }
+    into shared
+}
+
+def signing = new Properties()
+def signingFile = rootProject.file('signing.properties')
+if (signingFile.exists()) {
+    signingFile.withInputStream { signing.load(it) }
+}
+
+android {
+    namespace 'dev.nyx.installer'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.wanderstest3.nyxinstaller'
+        minSdk 26
+        targetSdk 35
+        versionCode 15
+        versionName '0.0.15'
+    }
+
+    signingConfigs {
+        if (signing.containsKey('storeFile')) {
+            release {
+                storeFile rootProject.file(signing['storeFile'])
+                storePassword signing['storePassword']
+                keyAlias signing['keyAlias']
+                keyPassword signing['keyPassword']
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.findByName('release')
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+
+    sourceSets {
+        main.java.srcDir shared
+    }
+
+    lint {
+        checkReleaseBuilds false
+    }
+}
+
+tasks.named('preBuild') {
+    dependsOn 'copyShared'
+}

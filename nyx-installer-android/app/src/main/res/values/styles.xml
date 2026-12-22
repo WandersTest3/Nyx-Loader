@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="background_top">#2B0F3F</color>
+    <color name="background_bottom">#0B0B10</color>
+    <color name="purple">#57197F</color>
+    <color name="purple_light">#7A2BB0</color>
+    <color name="field">#1C1226</color>
+    <color name="line">#4A2D61</color>
+    <color name="text">#F3ECF8</color>
+    <color name="muted">#B9A9C6</color>
+    <color name="good">#9BE8A8</color>
+    <color name="bad">#FF9A8F</color>
+
+    <style name="Nyx" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@drawable/background</item>
+        <item name="android:colorAccent">#B57BE0</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@color/background_bottom</item>
+        <item name="android:textColorPrimary">@color/text</item>
+        <item name="android:alertDialogTheme">@style/NyxDialog</item>
+    </style>
+
+    <style name="NyxDialog" parent="android:Theme.Material.Dialog.Alert">
+        <item name="android:background">@null</item>
+        <item name="android:colorBackgroundFloating">#1C1226</item>
+        <item name="android:colorBackground">#1C1226</item>
+        <item name="android:colorAccent">#C99BEA</item>
+        <item name="android:textColorPrimary">@color/text</item>
+    </style>
+</resources>

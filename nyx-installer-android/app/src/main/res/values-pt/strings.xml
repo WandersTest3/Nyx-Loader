@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Nyx Installer</string>
+    <string name="title">Nyx Loader</string>
+    <string name="subtitle">Forge e Fabric juntos</string>
+    <string name="minecraft">Versão do Minecraft</string>
+    <string name="loader">Versão do Nyx Loader</string>
+    <string name="launcher">Launcher</string>
+    <string name="latest">%1$s (mais recente)</string>
+    <string name="forge">Incluir Forge (mods Forge e Fabric)</string>
+    <string name="install">Instalar</string>
+    <string name="installing">Instalando…</string>
+    <string name="retry">Tentar de novo</string>
+    <string name="loading">Carregando versões…</string>
+    <string name="ready">Escolha as opções e toque em Instalar.</string>
+    <string name="open_launcher">Abrir %1$s</string>
+    <string name="change_folder">Escolher outra pasta</string>
+    <string name="fcl_shared">FCL (pasta compartilhada)</string>
+    <string name="fcl_private">FCL (pasta privada)</string>
+    <string name="zalith2">Zalith Launcher 2</string>
+    <string name="zalith">Zalith Launcher</string>
+    <string name="pojav">PojavLauncher</string>
+    <string name="amethyst">Amethyst</string>
+    <string name="other">Outro launcher</string>
+    <string name="json">Salvar só o JSON</string>
+    <string name="folder_title">Permitir acesso à pasta</string>
+    <string name="folder_fcl">A próxima tela abre em FCL/.minecraft. Toque em \"Usar esta pasta\" e depois em \"Permitir\".\n\nSe abrir outra pasta, entre em FCL &gt; .minecraft antes de confirmar.</string>
+    <string name="folder_app">A próxima tela abre na pasta do %1$s. Toque em \"Usar esta pasta\" e depois em \"Permitir\".</string>
+    <string name="folder_menu">Na próxima tela:\n\n1. Toque no menu ☰, no canto superior esquerdo.\n2. Escolha %1$s.\n3. Toque em \"Usar esta pasta\" e depois em \"Permitir\".</string>
+    <string name="error_wrong">Essa pasta não é do %1$s. Toque em Instalar e escolha a pasta dele.</string>
+    <string name="folder_other">Na próxima tela, abra a pasta .minecraft do seu launcher. Toque em \"Usar esta pasta\" e depois em \"Permitir\".</string>
+    <string name="continue_button">Continuar</string>
+    <string name="cancel">Cancelar</string>
+    <string name="step_version">Baixando a versão…</string>
+    <string name="step_files">Gravando os arquivos…</string>
+    <string name="done_fcl">Nyx instalado. No FCL, atualize a lista de versões e escolha %1$s.</string>
+    <string name="done_profile">Nyx instalado. Feche e abra o launcher e escolha o perfil %1$s.</string>
+    <string name="done_version">Nyx instalado. Atualize a lista de versões e escolha %1$s. Use o Java 21.</string>
+    <string name="done_json">Arquivo salvo. Ele vai em versions/%1$s, dentro da pasta .minecraft do launcher.</string>
+    <string name="mods_hint">Os mods ficam em versions/%1$s/mods.</string>
+    <string name="error_index">Não foi possível carregar as versões. Verifique a internet. (%1$s)</string>
+    <string name="error_install">A instalação falhou: %1$s</string>
+    <string name="error_folder">A pasta .minecraft não foi encontrada ali. Abra o launcher uma vez e escolha a pasta .minecraft dele.</string>
+    <string name="error_picker">Este celular não tem seletor de pastas. Escolha \"Salvar só o JSON\".</string>
+    <string name="error_variant">Esta versão não tem essa opção.</string>
+</resources>
