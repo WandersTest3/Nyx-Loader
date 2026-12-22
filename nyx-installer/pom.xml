@@ -13,6 +13,10 @@
     <artifactId>nyx-installer</artifactId>
     <name>Nyx Installer</name>
 
+    <properties>
+        <maven.compiler.release>8</maven.compiler.release>
+    </properties>
+
     <build>
         <finalName>NyxInstaller-${project.version}</finalName>
         <plugins>
@@ -26,6 +30,50 @@
                         </manifest>
                     </archive>
                 </configuration>
+            </plugin>
+            <plugin>
+                <groupId>com.akathist.maven.plugins.launch4j</groupId>
+                <artifactId>launch4j-maven-plugin</artifactId>
+                <version>2.5.2</version>
+                <executions>
+                    <execution>
+                        <id>exe</id>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>launch4j</goal>
+                        </goals>
+                        <configuration>
+                            <headerType>gui</headerType>
+                            <jar>${project.build.directory}/NyxInstaller-${project.version}.jar</jar>
+                            <outfile>${project.build.directory}/NyxInstaller-${project.version}.exe</outfile>
+                            <errTitle>Nyx Loader</errTitle>
+                            <downloadUrl>https://adoptium.net/temurin/releases/?version=21</downloadUrl>
+                            <icon>${project.basedir}/src/main/launch4j/nyx.ico</icon>
+                            <jre>
+                                <path>%JAVA_HOME%;%PATH%;%LOCALAPPDATA%\Packages\Microsoft.4297127D64EC6_8wekyb3d8bbwe\LocalCache\Local\runtime\java-runtime-delta\windows-x64\java-runtime-delta;%ProgramFiles(x86)%\Minecraft Launcher\runtime\java-runtime-delta\windows-x64\java-runtime-delta</path>
+                                <minVersion>1.8.0</minVersion>
+                            </jre>
+                            <versionInfo>
+                                <fileVersion>${project.version}.0</fileVersion>
+                                <txtFileVersion>${project.version}</txtFileVersion>
+                                <fileDescription>Nyx Loader Installer</fileDescription>
+                                <copyright>Wanders_Test3</copyright>
+                                <productVersion>${project.version}.0</productVersion>
+                                <txtProductVersion>${project.version}</txtProductVersion>
+                                <productName>Nyx Loader</productName>
+                                <companyName>Wanders_Test3</companyName>
+                                <internalName>NyxInstaller</internalName>
+                                <originalFilename>NyxInstaller-${project.version}.exe</originalFilename>
+                            </versionInfo>
+                            <messages>
+                                <startupErr>O instalador do Nyx nao abriu / The Nyx installer could not start.</startupErr>
+                                <jreNotFoundErr>O Java nao foi encontrado. Instale o Java 21 / Java was not found. Install Java 21.</jreNotFoundErr>
+                                <jreVersionErr>Este instalador precisa do Java / This installer needs Java</jreVersionErr>
+                                <launcherErr>O instalador do Nyx nao abriu / The Nyx installer could not start.</launcherErr>
+                            </messages>
+                        </configuration>
+                    </execution>
+                </executions>
             </plugin>
         </plugins>
     </build>

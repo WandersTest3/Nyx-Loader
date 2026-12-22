@@ -134,17 +134,14 @@ final class Json {
                 continue;
             }
             char e = text.charAt(pos++);
-            switch (e) {
-                case 'n' -> out.append('\n');
-                case 't' -> out.append('\t');
-                case 'r' -> out.append('\r');
-                case 'b' -> out.append('\b');
-                case 'f' -> out.append('\f');
-                case 'u' -> {
-                    out.append((char) Integer.parseInt(text.substring(pos, pos + 4), 16));
-                    pos += 4;
-                }
-                default -> out.append(e);
+            int simple = "ntrbf".indexOf(e);
+            if (simple >= 0) {
+                out.append("\n\t\r\b\f".charAt(simple));
+            } else if (e == 'u') {
+                out.append((char) Integer.parseInt(text.substring(pos, pos + 4), 16));
+                pos += 4;
+            } else {
+                out.append(e);
             }
         }
     }
@@ -158,7 +155,8 @@ final class Json {
     private static void write(StringBuilder out, Object value, int depth) {
         if (value == null) {
             out.append("null");
-        } else if (value instanceof Map<?, ?> map) {
+        } else if (value instanceof Map) {
+            Map<?, ?> map = (Map<?, ?>) value;
             if (map.isEmpty()) {
                 out.append("{}");
                 return;
@@ -174,7 +172,8 @@ final class Json {
             }
             indent(out, depth);
             out.append('}');
-        } else if (value instanceof List<?> list) {
+        } else if (value instanceof List) {
+            List<?> list = (List<?>) value;
             if (list.isEmpty()) {
                 out.append("[]");
                 return;
@@ -187,34 +186,30 @@ final class Json {
             }
             indent(out, depth);
             out.append(']');
-        } else if (value instanceof String string) {
-            quote(out, string);
+        } else if (value instanceof String) {
+            quote(out, (String) value);
         } else {
             out.append(value);
         }
     }
 
     private static void indent(StringBuilder out, int depth) {
-        out.append("  ".repeat(depth));
+        for (int i = 0; i < depth; i++) {
+            out.append("  ");
+        }
     }
 
     private static void quote(StringBuilder out, String s) {
         out.append('"');
         for (int i = 0; i < s.length(); i++) {
             char c = s.charAt(i);
-            switch (c) {
-                case '"' -> out.append("\\\"");
-                case '\\' -> out.append("\\\\");
-                case '\n' -> out.append("\\n");
-                case '\r' -> out.append("\\r");
-                case '\t' -> out.append("\\t");
-                default -> {
-                    if (c < 0x20) {
-                        out.append(String.format("\\u%04x", (int) c));
-                    } else {
-                        out.append(c);
-                    }
-                }
+            int special = "\"\\\n\r\t".indexOf(c);
+            if (special >= 0) {
+                out.append('\\').append("\"\\nrt".charAt(special));
+            } else if (c < 0x20) {
+                out.append(String.format("\\u%04x", (int) c));
+            } else {
+                out.append(c);
             }
         }
         out.append('"');
