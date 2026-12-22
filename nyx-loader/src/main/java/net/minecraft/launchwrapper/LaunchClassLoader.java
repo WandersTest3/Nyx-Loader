@@ -228,7 +228,9 @@ public class LaunchClassLoader extends URLClassLoader implements GameLoader {
                     while (root.getCause() != null && root.getCause() != root) {
                         root = root.getCause();
                     }
-                    dev.nyx.loader.NyxRuntime.log("Could not load class " + name + ": " + root);
+                    if (!dev.nyx.loader.forge.LateForge.isPreloading()) {
+                        dev.nyx.loader.NyxRuntime.log("Could not load class " + name + ": " + root);
+                    }
                     if (Boolean.getBoolean("nyx.traceClassFailures")) {
                         error.printStackTrace(System.out);
                     }

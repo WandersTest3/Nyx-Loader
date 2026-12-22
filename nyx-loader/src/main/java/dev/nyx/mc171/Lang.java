@@ -80,6 +80,9 @@ public final class Lang {
         put("late_done", "Mods aplicados", "Mods applied");
         put("late_failed_hint", "Reinicie o Minecraft para tentar carregar normalmente.", "Restart Minecraft to load it normally.");
         put("late_reason_coremod", "altera o jogo antes de iniciar", "changes the game before it starts");
+        put("late_reason_nested", "traz bibliotecas dentro do arquivo", "ships libraries inside the file");
+        put("late_reason_language", "usa outra linguagem de mod", "uses another mod language");
+        put("late_reason_server", "s\u00f3 funciona em servidor", "only works on a server");
         put("late_reason_at", "muda acessos do jogo antes de iniciar", "changes game access before it starts");
         put("dl_open", "Baixar mods", "Get mods");
         put("dl_folder", "Pasta", "Folder");

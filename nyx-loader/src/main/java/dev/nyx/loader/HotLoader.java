@@ -26,7 +26,7 @@ import net.fabricmc.loader.api.metadata.ModEnvironment;
 public final class HotLoader {
 
     private static final Set<String> RUNTIME_ENTRYPOINTS = new HashSet<String>(Arrays.asList("client", "modmenu",
-            "client-init"));
+            "client-init", "server", "server-init"));
     private static final Set<String> CONTENT_ENTRYPOINTS = new HashSet<String>(Arrays.asList("main", "init"));
     private static final Set<String> PROVIDED = new HashSet<String>(Arrays.asList("minecraft", "java", "fabricloader",
             "fabric-loader", "nyx"));

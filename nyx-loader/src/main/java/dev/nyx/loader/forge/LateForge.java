@@ -44,6 +44,8 @@ public final class LateForge {
             "net/minecraftforge/common/BiomeManager", "net/minecraftforge/oredict/OreDictionary",
             "cpw/mods/fml/common/registry/VillagerRegistry"));
 
+    private static final ThreadLocal<Boolean> PRELOADING = new ThreadLocal<Boolean>();
+
     private LateForge() {
     }
 
@@ -209,6 +211,10 @@ public final class LateForge {
         }
     }
 
+    public static boolean isPreloading() {
+        return PRELOADING.get() != null;
+    }
+
     public static boolean isLoaded(String id) {
         try {
             return ((Boolean) type(FML + "Loader").getMethod("isModLoaded", String.class).invoke(null, id)).booleanValue();
@@ -255,10 +261,13 @@ public final class LateForge {
         ClassLoader classLoader = NyxLaunch.gameClassLoader();
         while (plan.preloaded < plan.classes.size()) {
             String name = plan.classes.get(plan.preloaded++);
+            PRELOADING.set(Boolean.TRUE);
             try {
                 Class.forName(name, false, classLoader);
             } catch (Throwable optional) {
                 ForgeMixins.debug("Not preloaded: " + name + " (" + optional + ")");
+            } finally {
+                PRELOADING.remove();
             }
             if (System.nanoTime() >= end) {
                 break;
@@ -426,8 +435,24 @@ public final class LateForge {
             Map<Object, Object> named = new LinkedHashMap<Object, Object>((Map<?, ?>) get(loader, "namedMods"));
             named.values().removeAll(plan.containers);
             set(loader, "namedMods", immutable("ImmutableMap", Map.class, named, controller));
+            Object network = enumValue(FML + "network.NetworkRegistry", "INSTANCE");
+            ((Map<?, ?>) get(network, "registry")).keySet().removeAll(plan.containers);
+            silence(plan, call(type(FML + "FMLCommonHandler").getMethod("instance").invoke(null), "bus"));
+            Class<?> forge = type("net.minecraftforge.common.MinecraftForge");
+            for (String bus : new String[] {"EVENT_BUS", "TERRAIN_GEN_BUS", "ORE_GEN_BUS"}) {
+                silence(plan, forge.getField(bus).get(null));
+            }
         } catch (Throwable error) {
             NyxRuntime.log("Could not unregister " + plan.file.getName() + ": " + unwrap(error));
+        }
+    }
+
+    private static void silence(Plan plan, Object bus) throws Throwable {
+        for (Map.Entry<?, ?> entry : new ArrayList<Map.Entry<?, ?>>(((Map<?, ?>) get(bus, "listenerOwners"))
+                .entrySet())) {
+            if (plan.containers.contains(entry.getValue())) {
+                call(bus, "unregister", entry.getKey());
+            }
         }
     }
 

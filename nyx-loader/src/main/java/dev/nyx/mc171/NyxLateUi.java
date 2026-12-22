@@ -27,6 +27,7 @@ import net.minecraft.class_624;
 final class NyxLateUi {
 
     private static final long STEP = 4000000L;
+    private static final long MAX_STEP = 40000000L;
     private static final long SCAN = 2000L;
 
     private static final List<Job> JOBS = new ArrayList<Job>();
@@ -35,6 +36,7 @@ final class NyxLateUi {
     private static volatile List<Item> found = new ArrayList<Item>();
     private static volatile boolean scanning;
     private static long nextScan;
+    private static long lastFrame;
     private static boolean leaveAsked;
     private static boolean snapshot;
 
@@ -367,7 +369,9 @@ final class NyxLateUi {
         }
         List<Job> preparing = jobs(State.PREPARING);
         if (!preparing.isEmpty()) {
-            prepare(preparing.get(0));
+            long now = System.nanoTime();
+            prepare(preparing.get(0), Math.max(STEP, Math.min(MAX_STEP, (now - lastFrame) / 4L)));
+            lastFrame = now;
             return;
         }
         if (jobs(State.READY).isEmpty()) {
@@ -392,14 +396,14 @@ final class NyxLateUi {
         }
     }
 
-    private static void prepare(Job job) {
+    private static void prepare(Job job, long budget) {
         if (job.item.plan == null) {
             job.state = State.READY;
             return;
         }
         try {
             LateForge.prepare(job.item.plan);
-            if (LateForge.preloadStep(job.item.plan, STEP)) {
+            if (LateForge.preloadStep(job.item.plan, budget)) {
                 job.state = State.READY;
             }
         } catch (Throwable error) {
@@ -542,6 +546,15 @@ final class NyxLateUi {
         }
         if (code.equals("coremod")) {
             return Lang.t("late_reason_coremod");
+        }
+        if (code.equals("nested jars")) {
+            return Lang.t("late_reason_nested");
+        }
+        if (code.equals("language adapter")) {
+            return Lang.t("late_reason_language");
+        }
+        if (code.equals("server only")) {
+            return Lang.t("late_reason_server");
         }
         if (code.equals("access transformer")) {
             return Lang.t("late_reason_at");
