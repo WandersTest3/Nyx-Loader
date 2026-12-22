@@ -1,6 +1,5 @@
 package dev.nyx.mc171;
 
-import dev.nyx.loader.HotLoader;
 import dev.nyx.loader.NyxRuntime;
 import dev.nyx.loader.launch.NyxLaunch;
 import dev.nyx.loader.modrinth.Modrinth;
@@ -777,11 +776,13 @@ public class NyxDownloadScreen extends class_388 {
                 String title = version.name != null && !version.name.isEmpty() ? version.name : version.number;
                 text(font, font.method_955(title, nameW), rightX + 19, rowY + 3, 0xFFFFFFFF);
                 StringBuilder info = new StringBuilder();
-                info.append(version.number == null ? "" : version.number);
-                if (!version.date.isEmpty()) {
-                    info.append(" · ").append(version.date);
+                if (version.number != null && !version.number.equals(title)) {
+                    info.append(version.number).append(" · ");
                 }
-                info.append(" · ").append(downloads(version.downloads));
+                if (!version.date.isEmpty()) {
+                    info.append(version.date).append(" · ");
+                }
+                info.append(downloads(version.downloads));
                 text(font, font.method_955(info.toString(), nameW), rightX + 19, rowY + 14, 0xFF9A9A9A);
                 StringBuilder loaders = new StringBuilder();
                 for (String loader : version.loaders) {
@@ -1183,8 +1184,9 @@ public class NyxDownloadScreen extends class_388 {
                     return;
                 }
                 state(projectKey, Lang.t("dl_loading"));
+                List<NyxLateUi.Item> items = NyxLateUi.analyze(downloaded);
                 NyxRuntime.runOnRenderThread(() -> {
-                    finish(projectKey, downloaded);
+                    state(projectKey, NyxLateUi.describe(NyxLateUi.accept(items, field_1229.field_3816)));
                     refreshInstalled();
                 });
             } catch (Throwable error) {
@@ -1201,45 +1203,5 @@ public class NyxDownloadScreen extends class_388 {
         if (key != null) {
             STATES.remove(key);
         }
-    }
-
-    private static void finish(String projectKey, List<File> files) {
-        List<String> restart = new ArrayList<String>();
-        for (File file : files) {
-            HotLoader.Result result = HotLoader.load(file);
-            if (!result.loaded) {
-                restart.add(file.getName() + " (" + reason(result.reason) + ")");
-            }
-        }
-        if (restart.isEmpty()) {
-            state(projectKey, Lang.t("dl_loaded"));
-        } else {
-            state(projectKey, Lang.t("dl_restart") + " " + String.join(", ", restart));
-        }
-    }
-
-    private static String reason(String code) {
-        if (code == null) {
-            return "?";
-        }
-        if (code.equals("forge")) {
-            return Lang.t("dl_reason_forge");
-        }
-        if (code.startsWith("mixin: ")) {
-            return Lang.t("dl_reason_mixin") + " " + code.substring(7);
-        }
-        if (code.equals("mixins") || code.equals("access widener")) {
-            return Lang.t("dl_reason_mixins");
-        }
-        if (code.startsWith("entrypoint")) {
-            return Lang.t("dl_reason_content");
-        }
-        if (code.startsWith("missing ")) {
-            return Lang.t("dl_reason_missing") + " " + code.substring(8);
-        }
-        if (code.equals("already loaded")) {
-            return Lang.t("dl_reason_loaded");
-        }
-        return code;
     }
 }

@@ -19,12 +19,15 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.api.EnvType;
+import net.fabricmc.api.ModInitializer;
 import net.fabricmc.loader.api.metadata.ModDependency;
 import net.fabricmc.loader.api.metadata.ModEnvironment;
 
 public final class HotLoader {
 
-    private static final Set<String> RUNTIME_ENTRYPOINTS = new HashSet<String>(Arrays.asList("client", "modmenu"));
+    private static final Set<String> RUNTIME_ENTRYPOINTS = new HashSet<String>(Arrays.asList("client", "modmenu",
+            "client-init"));
+    private static final Set<String> CONTENT_ENTRYPOINTS = new HashSet<String>(Arrays.asList("main", "init"));
     private static final Set<String> PROVIDED = new HashSet<String>(Arrays.asList("minecraft", "java", "fabricloader",
             "fabric-loader", "nyx"));
 
@@ -49,7 +52,57 @@ public final class HotLoader {
         }
     }
 
+    public static final class Inspection {
+        public final boolean nyx;
+        public final boolean fabric;
+        public final boolean content;
+        public final String id;
+        public final String blocker;
+        public final Set<String> requires;
+
+        Inspection(boolean nyx, boolean fabric, boolean content, String id, String blocker, Set<String> requires) {
+            this.nyx = nyx;
+            this.fabric = fabric;
+            this.content = content;
+            this.id = id;
+            this.blocker = blocker;
+            this.requires = requires;
+        }
+    }
+
+    public static Inspection inspect(File file, java.util.Collection<String> alsoPresent) throws IOException {
+        try (ZipFile zip = new ZipFile(file)) {
+            if (zip.getEntry("nyx.mod.properties") != null) {
+                return new Inspection(true, false, false, null, NyxRuntime.runtimeBlocker(file), new HashSet<String>());
+            }
+            ZipEntry entry = zip.getEntry("fabric.mod.json");
+            if (entry == null || dev.nyx.loader.launch.NyxLaunch.isForge() && zip.getEntry("mcmod.info") != null) {
+                return new Inspection(false, false, false, null, null, new HashSet<String>());
+            }
+            if (!NyxFabricLoader.isReady()) {
+                return new Inspection(false, true, false, null, "fabric", new HashSet<String>());
+            }
+            FabricModMetadata metadata;
+            try (InputStream input = zip.getInputStream(entry)) {
+                metadata = FabricModMetadata.parse(new String(input.readAllBytes(), StandardCharsets.UTF_8));
+            }
+            Set<String> requires = new HashSet<String>();
+            for (ModDependency dependency : metadata.getDependencies()) {
+                if (dependency.getKind() == ModDependency.Kind.DEPENDS) {
+                    requires.add(dependency.getModId());
+                }
+            }
+            boolean content = fabricBlocker(metadata, false, alsoPresent) != null;
+            return new Inspection(false, true, content, metadata.getId(), fabricBlocker(metadata, true, alsoPresent),
+                    requires);
+        }
+    }
+
     public static Result load(File file) {
+        return load(file, false);
+    }
+
+    public static Result load(File file, boolean content) {
         try (ZipFile zip = new ZipFile(file)) {
             if (zip.getEntry("nyx.mod.properties") != null) {
                 String blocker = NyxRuntime.runtimeBlocker(file);
@@ -61,7 +114,7 @@ public final class HotLoader {
             }
             ZipEntry fabric = zip.getEntry("fabric.mod.json");
             if (fabric != null) {
-                return loadFabric(file, zip, fabric);
+                return loadFabric(file, zip, fabric, content);
             }
             if (zip.getEntry("mcmod.info") != null) {
                 return new Result(false, "forge", null);
@@ -76,7 +129,7 @@ public final class HotLoader {
         }
     }
 
-    private static Result loadFabric(File file, ZipFile zip, ZipEntry entry) throws IOException {
+    private static Result loadFabric(File file, ZipFile zip, ZipEntry entry, boolean content) throws IOException {
         if (!NyxFabricLoader.isReady()) {
             return new Result(false, "fabric", null);
         }
@@ -84,7 +137,7 @@ public final class HotLoader {
         try (InputStream input = zip.getInputStream(entry)) {
             metadata = FabricModMetadata.parse(new String(input.readAllBytes(), StandardCharsets.UTF_8));
         }
-        String blocker = fabricBlocker(metadata);
+        String blocker = fabricBlocker(metadata, content, java.util.Collections.<String>emptySet());
         if (blocker != null) {
             return new Result(false, blocker, null);
         }
@@ -112,14 +165,25 @@ public final class HotLoader {
         loader.addRuntimeMod(container);
         ModContainer listed = NyxRuntime.toEntry(container);
         NyxRuntime.addFabricEntry(listed);
-        loader.invokeModEntrypoints("client", metadata.getId(), ClientModInitializer.class,
-                ClientModInitializer::onInitializeClient);
+        String id = metadata.getId();
+        if (content) {
+            loader.invokeModEntrypoints("main", id, ModInitializer.class, ModInitializer::onInitialize);
+        }
+        loader.invokeModEntrypoints("client", id, ClientModInitializer.class, ClientModInitializer::onInitializeClient);
+        if (content) {
+            loader.invokeModEntrypoints("init", id, net.ornithemc.osl.entrypoints.api.ModInitializer.class,
+                    net.ornithemc.osl.entrypoints.api.ModInitializer::init);
+        }
+        loader.invokeModEntrypoints("client-init", id,
+                net.ornithemc.osl.entrypoints.api.client.ClientModInitializer.class,
+                net.ornithemc.osl.entrypoints.api.client.ClientModInitializer::initClient);
         NyxRuntime.log("Loaded " + metadata.getName() + " " + metadata.getVersion().getFriendlyString()
                 + " without restarting");
         return new Result(true, null, listed);
     }
 
-    private static String fabricBlocker(FabricModMetadata metadata) {
+    private static String fabricBlocker(FabricModMetadata metadata, boolean content,
+            java.util.Collection<String> alsoPresent) {
         if (NyxRuntime.isModLoaded(metadata.getId())) {
             return "already loaded";
         }
@@ -133,7 +197,9 @@ public final class HotLoader {
             return "language adapter";
         }
         for (Map.Entry<String, List<FabricModMetadata.EntrypointDef>> key : metadata.getEntrypointDefs().entrySet()) {
-            if (!RUNTIME_ENTRYPOINTS.contains(key.getKey()) && !key.getValue().isEmpty()) {
+            boolean allowed = RUNTIME_ENTRYPOINTS.contains(key.getKey())
+                    || content && CONTENT_ENTRYPOINTS.contains(key.getKey());
+            if (!allowed && !key.getValue().isEmpty()) {
                 return "entrypoint " + key.getKey();
             }
             for (FabricModMetadata.EntrypointDef def : key.getValue()) {
@@ -147,7 +213,7 @@ public final class HotLoader {
                 continue;
             }
             String id = dependency.getModId();
-            if (!PROVIDED.contains(id) && !NyxRuntime.isModLoaded(id)) {
+            if (!PROVIDED.contains(id) && !NyxRuntime.isModLoaded(id) && !alsoPresent.contains(id)) {
                 return "missing " + id;
             }
         }

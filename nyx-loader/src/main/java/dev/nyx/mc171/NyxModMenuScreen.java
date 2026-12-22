@@ -480,7 +480,20 @@ public class NyxModMenuScreen extends class_388 {
         int half = (listW - 4) / 2;
         drawLink(font, Lang.t("dl_folder"), listX, buttonY, half, true, mouseX, mouseY);
         drawLink(font, Lang.t("dl_open"), listX + half + 4, buttonY, listW - half - 4, true, mouseX, mouseY);
-        drawLink(font, Lang.t("done"), rightX, buttonY, rightW, true, mouseX, mouseY);
+        NyxLateUi.scan();
+        int late = lateWidth();
+        if (late > 0) {
+            int progress = NyxLateUi.progress();
+            String label = progress >= 0 ? String.format(Lang.t("late_progress"), progress)
+                    : String.format(Lang.t("late_button"), NyxLateUi.pending());
+            drawLink(font, label, rightX, buttonY, late, progress < 0, mouseX, mouseY);
+        }
+        int doneX = late > 0 ? rightX + late + 4 : rightX;
+        drawLink(font, Lang.t("done"), doneX, buttonY, rightX + rightW - doneX, true, mouseX, mouseY);
+    }
+
+    private int lateWidth() {
+        return NyxLateUi.pending() > 0 || NyxLateUi.progress() >= 0 ? (rightW - 4) / 2 : 0;
     }
 
     private void drawToast(class_370 font) {
@@ -551,6 +564,14 @@ public class NyxModMenuScreen extends class_388 {
         }
         if (in(mouseX, mouseY, listX + bottomHalf + 4, buttonY, listW - bottomHalf - 4, BUTTON_H)) {
             field_1229.method_2928(new NyxDownloadScreen(this));
+            return;
+        }
+        int late = lateWidth();
+        if (late > 0 && in(mouseX, mouseY, rightX, buttonY, late, BUTTON_H)) {
+            if (NyxLateUi.progress() < 0) {
+                NyxLateUi.manual(this);
+                reload();
+            }
             return;
         }
         if (in(mouseX, mouseY, rightX, buttonY, rightW, BUTTON_H)) {

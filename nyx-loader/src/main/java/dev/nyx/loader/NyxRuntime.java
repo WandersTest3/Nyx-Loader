@@ -406,6 +406,16 @@ public final class NyxRuntime {
                     } catch (Throwable error) {
                         log("[hottest] could not open " + line.trim() + ": " + error);
                     }
+                } else if (line.trim().startsWith("late:")) {
+                    try {
+                        java.lang.reflect.Method method = Class.forName("dev.nyx.mc171.NyxLateUi", true,
+                                classLoader.asClassLoader()).getDeclaredMethod("devHandle", String.class);
+                        method.setAccessible(true);
+                        method.invoke(null, line.trim().substring(5));
+                    } catch (Throwable error) {
+                        log("[hottest] late failed: " + error);
+                        error.printStackTrace();
+                    }
                 } else if (line.trim().startsWith("new:")) {
                     try {
                         Object created = Class.forName(line.trim().substring(4), true, classLoader.asClassLoader())

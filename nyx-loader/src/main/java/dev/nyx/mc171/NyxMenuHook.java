@@ -126,6 +126,10 @@ public final class NyxMenuHook {
         Gfx.button(x, MARGIN, SIZE, SIZE, hover, true);
         ModContainer nyx = NyxRuntime.getBuiltinEntries().get(0);
         Gfx.texture(Gfx.icon(nyx), x + 2, MARGIN + 2, 16);
+        if (NyxLateUi.pending() > 0) {
+            Gfx.rect(x + SIZE - 6, MARGIN - 1, 7, 7, 0xFF000000);
+            Gfx.rect(x + SIZE - 5, MARGIN, 5, 5, 0xFF55FF55);
+        }
         if (minecraft.field_3814 == null) {
             return;
         }

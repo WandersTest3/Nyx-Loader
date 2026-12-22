@@ -220,7 +220,10 @@ public final class CrashAnalyzer {
                 if (frames.size() >= FINDING_FRAMES) {
                     break;
                 }
-                frames.add(frame.toString());
+                if (!frame.getClassName().startsWith("java.lang.reflect.")
+                        && !frame.getClassName().startsWith("jdk.internal.reflect.")) {
+                    frames.add(frame.toString());
+                }
             }
         }
         if (mod == null && entry.logger != null) {

@@ -146,14 +146,7 @@ public final class NyxCrash {
                 ((class_1600) game).method_2928((class_388) null);
                 chat(game, lines);
             } else {
-                if (world != null) {
-                    try {
-                        Mc.call(world, "method_3577");
-                    } catch (Throwable ignored) {
-                        NyxRuntime.log("Could not close the world connection: " + unwrap(ignored));
-                    }
-                    Mc.call(game, "method_2929", (Object) null);
-                }
+                disconnect(game, world);
                 synchronized (PENDING_CHAT) {
                     PENDING_CHAT.clear();
                     PENDING_CHAT.addAll(lines);
@@ -166,6 +159,25 @@ public final class NyxCrash {
             unwrap(failure).printStackTrace();
             return false;
         }
+    }
+
+    private static void disconnect(Object game, Object world) throws Throwable {
+        Object connection = Mc.get(game, "field_3796");
+        if (world == null && connection == null && Mc.get(game, "field_3784") == null) {
+            return;
+        }
+        try {
+            if (world != null) {
+                Mc.call(world, "method_3577");
+            }
+            if (connection != null) {
+                Mc.call(connection, "method_7394", (Object) null);
+            }
+        } catch (Throwable error) {
+            NyxRuntime.log("Could not close the world connection: " + unwrap(error));
+        }
+        Mc.call(game, "method_2929", (Object) null);
+        Mc.set(game, "field_3796", null);
     }
 
     private static Throwable unwrap(Throwable error) {
@@ -193,8 +205,11 @@ public final class NyxCrash {
                 NyxRuntime.log("Could not add game details to the crash report: " + unwrap(ignored));
             }
             File dir = new File((File) Mc.get(game, "field_3762"), "crash-reports");
-            File file = new File(dir, "crash-" + new SimpleDateFormat("yyyy-MM-dd_HH.mm.ss").format(new Date())
-                    + "-client.txt");
+            String stamp = "crash-" + new SimpleDateFormat("yyyy-MM-dd_HH.mm.ss").format(new Date());
+            File file = new File(dir, stamp + "-client.txt");
+            for (int i = 2; file.exists(); i++) {
+                file = new File(dir, stamp + "-client-" + i + ".txt");
+            }
             String name = "crash-reports/" + file.getName();
             String text = String.valueOf(Mc.call(report, "method_10"));
             String summary = CrashSummary.build(result, name, shaderPack);
