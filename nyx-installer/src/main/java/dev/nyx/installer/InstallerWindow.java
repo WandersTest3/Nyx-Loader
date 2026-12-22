@@ -43,7 +43,6 @@ import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
 import javax.swing.SwingWorker;
-import javax.swing.UIManager;
 import javax.swing.plaf.basic.BasicComboBoxUI;
 import javax.swing.plaf.basic.BasicComboPopup;
 import javax.swing.plaf.basic.ComboPopup;
@@ -102,7 +101,6 @@ final class InstallerWindow {
         System.setProperty("awt.useSystemAAFontSettings", "on");
         System.setProperty("swing.aatext", "true");
         SwingUtilities.invokeLater(() -> {
-            UIManager.put("ComboBox.squareButton", Boolean.FALSE);
             new InstallerWindow(index).build();
         });
     }
@@ -160,6 +158,7 @@ final class InstallerWindow {
         c.gridy++;
         c.insets = new Insets(8, 0, 0, 0);
         status.setEditable(false);
+        status.setFocusable(false);
         status.setLineWrap(true);
         status.setWrapStyleWord(true);
         status.setOpaque(false);
@@ -171,7 +170,7 @@ final class InstallerWindow {
         root.add(status, c);
 
         c.gridy++;
-        c.insets = new Insets(8, 0, 0, 0);
+        c.insets = new Insets(8, 0, 0, -8);
         JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         buttons.setOpaque(false);
         open.setVisible(false);

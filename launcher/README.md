@@ -7,7 +7,7 @@ Open format so any launcher can offer Nyx like Forge or Fabric.
 `https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/main/launcher/index.json`
 
 ```json
-{"versions": [{"game": "1.7.10", "version": "0.0.14", "url": "<patch json url>"}]}
+{"versions": [{"game": "1.7.10", "version": "0.0.15", "url": "<patch>", "full": "<full version, Forge + Fabric>", "fullFabric": "<full version, Fabric only>"}]}
 ```
 
 ## Patch
@@ -16,8 +16,14 @@ Each `url` is a Mojang-style version fragment: `id` (`nyx`), `version`, `priorit
 
 A launcher merges it over the game version (and Forge, when present) using `priority`, downloads the libraries and launches `mainClass`. Nyx is incompatible with Fabric, Legacy Fabric, Quilt and OptiFine installed as separate loaders.
 
+## Full versions
+
+`full` and `fullFabric` are complete version files (vanilla libraries included) ready for `versions/<id>/<id>.json`. They also carry HMCL style `patches` (`game` and `nyx`).
+
 ## Installer
 
-`java -jar NyxInstaller-<version>.jar [--mc 1.7.10] [--mc-dir <dir>] [--inherits <version id>] [--list]`
+`installer/NyxInstaller-<version>.exe` or `.jar` opens a window: Minecraft version, Nyx version, launcher. Console use:
 
-Creates `versions/Nyx-<mc>/Nyx-<mc>.json` (with `inheritsFrom`), downloads libraries with SHA-1 verification and adds a profile to `launcher_profiles.json` (backup kept). Requires Java 21.
+`java -jar NyxInstaller-<version>.jar --launcher official|prism|multimc|hmcl|other|json [--dir <folder>] [--mc 1.7.10] [--version <nyx>] [--no-forge] [--shared] [--libraries]`
+
+The installer runs on Java 8 or newer. The game needs Java 21.

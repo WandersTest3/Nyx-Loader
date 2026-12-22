@@ -4,7 +4,7 @@
 
 Mod loader client-side para Minecraft Java Edition. Em desenvolvimento.
 
-**Versão atual: 0.0.14**: Minecraft **1.7.10**, **Java 21**, mods **Forge** e mods **Fabric** (Legacy Fabric) juntos, além dos mods do Nyx.
+**Versão atual: 0.0.15**: Minecraft **1.7.10**, **Java 21**, mods **Forge** e mods **Fabric** (Legacy Fabric) juntos, além dos mods do Nyx.
 
 ## Como funciona
 
@@ -16,7 +16,7 @@ Desde a 0.0.4 o Nyx tem lançador próprio e não usa mais o LaunchWrapper.
 4. Patches do Nyx no jogo:
    - `class_1600.method_2921` (inicialização): entrypoints Fabric `main`/`client` antes da criação da janela e mods do Nyx no fim;
    - `class_1600.method_2954` (tick) e `method_6648` (antes de `Display.update()`, HUD, teclas e FPS);
-   - `class_624` (menu principal): botão do ModMenu;
+   - `EntityRenderer.updateCameraAndRender` e `GuiScreen.handleMouseInput`: botão Mods sobre as telas do jogo;
    - `ClientBrandRetriever`: marca `nyx`.
 
 ## Forge + Fabric juntos
@@ -31,6 +31,14 @@ Desde a 0.0.10, quando o Forge 1.7.10 (10.13.4.1614) está nas bibliotecas, o Ny
 - Sem o Forge nas bibliotecas, o Nyx volta ao modo só Fabric da 0.0.4 e avisa no log quando encontra um mod Forge.
 - O ModMenu lista mods Forge (tag verde), Fabric (laranja) e Nyx (azul).
 - Na primeira execução com Forge, o Nyx cria `config/splash.properties` com `enabled=false`, porque a tela de splash do Forge costuma travar em launchers Android.
+
+## Novidades da 0.0.15
+
+- **Diagnóstico de crash**: o Nyx guarda os erros graves do log (FATAL e bibliotecas nativas que não abrem) e, quando o jogo cai, mostra o **erro original** e o mod dono dele, separado do crash final, que muitas vezes é só consequência. A tela tem **Copiar erro** (resumo) e **Copiar completo** (relatório inteiro), e o arquivo em `crash-reports/` começa com o mesmo resumo. Se um mod derruba o servidor interno antes de o mundo abrir, o Nyx fecha a conexão pendente e volta para essa tela em vez de fechar o jogo.
+- **Página de mods**: páginas de 20 com anterior/próxima, abas Descrição, Galeria e Versões, qualquer versão antiga para 1.7.10 pode ser baixada, notas de cada versão, galeria ampliada, links, barras de rolagem e aviso de instalado (por SHA-1). Trocar de versão apaga o arquivo anterior.
+- **Carregar mods com o jogo aberto**: mods Forge e Fabric só de cliente entram na hora, até dentro do mundo. Mods que adicionam blocos, itens ou biomas perguntam **Carregar agora** ou **Mais tarde**; o preparo acontece enquanto se joga, depois o Nyx pede para voltar ao menu e aplica sem fechar o jogo. Arquivos novos colocados em `mods/` aparecem no botão **Novos mods** da tela de mods. Coremods, mixins de mods Forge, access transformers e bibliotecas embutidas continuam exigindo reinício, e a tela diz o motivo.
+- **Botão Mods** em todas as telas do jogo (menus, opções, pausa), menos em telas de outros mods e nas interfaces do jogo (inventário, baús, chat, placas).
+- **Instalador com janela** (`installer/NyxInstaller-0.0.15.exe` e `.jar`).
 
 ## Novidades da 0.0.14
 
@@ -157,7 +165,7 @@ Dependências do mod (escopo `provided`): `dev.nyx:nyx-loader` e `org.lwjgl.lwjg
 
 ## ModMenu
 
-O Nyx adiciona um botão com o ícone do osso no canto superior direito do menu principal. Dentro do jogo, **Shift direito** abre o mesmo menu. A tela mostra só os mods da pasta `mods` e tem barra de pesquisa, filtro (tudo, mods, bibliotecas), lista de mods à esquerda (rolada pela barra do meio) e os detalhes do mod selecionado à direita (ícone, versão, autores, descrição, licença, arquivo, Site, Issues e configurações). Nesta versão o botão de abrir a pasta e os links tentam o navegador do sistema; se ele não existir (Android), o endereço aparece na tela e é copiado para a área de transferência. A tela segue o idioma de `options.txt` (português ou inglês).
+O Nyx adiciona um botão com o ícone do osso no canto superior das telas do jogo (à esquerda dentro do mundo). Dentro do jogo, **Shift direito** abre o mesmo menu. A tela mostra só os mods da pasta `mods` e tem barra de pesquisa, filtro (tudo, mods, bibliotecas), lista de mods à esquerda (rolada pela barra do meio) e os detalhes do mod selecionado à direita (ícone, versão, autores, descrição, licença, arquivo, Site, Issues e configurações). Nesta versão o botão de abrir a pasta e os links tentam o navegador do sistema; se ele não existir (Android), o endereço aparece na tela e é copiado para a área de transferência. A tela segue o idioma de `options.txt` (português ou inglês).
 
 ## Exemplos
 
@@ -189,7 +197,7 @@ A saída fica em `dist/`. O GitHub Actions faz o mesmo a cada push e, ao enviar 
 
 O `Nyx-1.7.10.json` tem a versão vanilla no patch `game` e o Nyx no patch `nyx` (`mainClass` `dev.nyx.loader.launch.NyxMain`, `javaVersion` 21).
 
-## Limitações da 0.0.14
+## Limitações da 0.0.15
 
 - Somente Minecraft 1.7.10 e somente cliente.
 - Forge: testado com Biomes O' Plenty 2.1.0, JourneyMap, Et Futurum Requiem, ArchaicFix, BugTorch, EntityCulling, AppleCore, ItemPhysic e mods Fabric juntos. Coremods que dependem de detalhes do LaunchWrapper original ou do Java 8 podem falhar. Mixins de mods Forge que alteram classes do FML carregadas antes do Mixin (fase PREINIT) são ignorados com aviso no log. GTNHLib 0.12 e outros mods que exigem LWJGL 3 (lwjgl3ify) não funcionam.
@@ -198,7 +206,9 @@ O `Nyx-1.7.10.json` tem a versão vanilla no patch `game` e o Nyx no patch `nyx`
 - Precisa de Java 21 ou mais novo.
 - Mods Fabric precisam ser feitos para 1.7.10 (Legacy Fabric). Mods para outras versões são recusados pelo `depends` ou falham ao carregar.
 - Resolução de dependências simplificada: em cada id fica a maior versão compatível. Mods dentro de outros (jar-in-jar) que não servem para 1.7.10 são ignorados.
-- Mods baixados que registram conteúdo na inicialização, são do Forge ou têm mixins que não podem ser aplicados ao vivo só carregam depois de reiniciar o Minecraft.
+- Coremods, mods Forge com mixins ou access transformer e mods com bibliotecas embutidas só carregam depois de reiniciar o Minecraft. Dos 42 mods Forge mais baixados analisados, 17 entram sem reiniciar.
+- Mods que dependem de bibliotecas nativas de PC (como o Distant Horizons no Android) não passam a funcionar; o Nyx só mostra a causa.
+- Testado em Linux com Java 21 (0.0.15): Storage Drawers, Mantle, Nature's Compass e Biomes O' Plenty aplicados com o jogo aberto; Neat e FPS Reducer carregados dentro do mundo; Perspective Nametag e Exit Confirmation (Fabric) carregados dentro do mundo. O instalador foi testado em Linux; o `.exe` e as instâncias do Prism/MultiMC não foram executados no Windows.
 - A recuperação de crash não cobre crashes durante a abertura do jogo nem `OutOfMemoryError`.
 - Testado em Linux com Java 21 (0.0.14): Thorough Keybindings (Ornithe) com e sem Forge, abrindo a tela de controles com as teclas de debug configuráveis; eventos de conexão do cliente (`INIT`, `JOIN`, `DISCONNECT`) e canais de rede registrados ao entrar e sair de um mundo, com e sem Forge.
 - Testado em Linux com Java 21 (0.0.13): sem Forge e com Forge, Night Vision (tecla e tick), Repair Commands (comando no mundo), Crash Assistant (mensagem ao entrar), Zume (teclas e traduções), Omnilook, Exit Confirmation, Particle Rain e ModernKeyBinding; mundo criado e carregado. O decodificador WebP deu o mesmo resultado do `golang.org/x/image/webp` em imagens com e sem perda, com alfa e paleta. Em launchers Android ainda não foi testado.
@@ -218,6 +228,15 @@ O JSON do FCL baixa `nyx-loader` de `maven/dev/nyx/nyx-loader/<versão>/` (via `
 - O decodificador WebP (`dev.nyx.loader.webp`) é uma conversão para Java do `golang.org/x/image` (BSD-3-Clause); a licença está em `META-INF/LICENSE-webp.txt` no jar.
 - As classes `net.legacyfabric.*` do Nyx foram escritas do zero com as mesmas assinaturas públicas da Legacy Fabric API (Apache-2.0).
 
-## Instalador e formato aberto (0.0.14)
+## Instalador e formato aberto
 
-`dist/NyxInstaller-0.0.14.jar` instala o Nyx em qualquer `.minecraft` (`java -jar NyxInstaller-0.0.14.jar --mc-dir <pasta>`). O formato lido por launchers está em `launcher/README.md`.
+Abra `installer/NyxInstaller-0.0.15.exe` (Windows) ou o `.jar` (qualquer sistema com Java 8 ou mais novo) e escolha a versão do Minecraft, a versão do Nyx e o launcher:
+
+| Launcher | O que é criado |
+| --- | --- |
+| Minecraft Launcher (oficial) | versão e perfil `Nyx-1.7.10`, com pasta separada em `.minecraft/nyx/1.7.10` (opcional) |
+| Prism Launcher, MultiMC | instância `Nyx-1.7.10` |
+| HMCL, outro | versão `Nyx-1.7.10` em `.minecraft/versions` |
+| Android / FCL | só o arquivo `Nyx-1.7.10.json` |
+
+A lista de versões vem de `launcher/index.json` da branch `v*` mais nova. Pelo terminal: `java -jar NyxInstaller-0.0.15.jar --help`. O formato lido por launchers está em `launcher/README.md`.
