@@ -47,7 +47,8 @@ public final class FabricForge {
         File mods = new File(gameDir, "mods");
         File output = new File(mods, OUTPUT);
         List<File> candidates = new ArrayList<>();
-        boolean mixinExtrasPresent = false;
+        boolean mixinExtrasPresent = Arrays.stream(System.getProperty("java.class.path", "").split(File.pathSeparator))
+                .anyMatch(path -> new File(path).getName().startsWith("mixinextras-"));
         File[] files = mods.listFiles();
         if (files != null) {
             Arrays.sort(files);

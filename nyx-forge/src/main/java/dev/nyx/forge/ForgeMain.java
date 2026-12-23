@@ -90,7 +90,7 @@ public final class ForgeMain {
 
     private static String version() {
         String version = ForgeMain.class.getPackage().getImplementationVersion();
-        return version == null ? "0.0.20" : version;
+        return version == null ? "0.0.21" : version;
     }
 
     static String option(String[] args, String name, String fallback) {

@@ -103,7 +103,8 @@ final class JarMerger {
                     text = text.substring(0, refmap.start(1)) + id + "-" + refmap.group(1) + text.substring(refmap.end(1));
                 }
                 text = text.replaceAll("\"required\"\\s*:\\s*true", "\"required\": false")
-                        .replaceAll("\"defaultRequire\"\\s*:\\s*\\d+", "\"defaultRequire\": 0");
+                        .replaceAll("\"defaultRequire\"\\s*:\\s*\\d+", "\"defaultRequire\": 0")
+                        .replaceAll("\"JAVA_(?:2[2-9]|[3-9]\\d)\"", "\"JAVA_21\"");
                 String renamed = id + "-" + config.replace('/', '-');
                 entries.put(renamed, mappings.text(text).getBytes(StandardCharsets.UTF_8));
                 mixinConfigs.add(renamed);
