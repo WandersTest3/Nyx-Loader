@@ -4,7 +4,7 @@
 
 Mod loader client-side para Minecraft Java Edition. Em desenvolvimento.
 
-**Versão atual: 0.0.16**: um único loader para várias versões do Minecraft, da **1.6.1** à **26.3**. Na **1.7.10** há mods Forge, Fabric e do Nyx; nas demais, mods **Fabric**.
+**Versão atual: 0.0.17**: um único loader para várias versões do Minecraft, da **1.6.1** à **26.3**. Há mods Forge na **1.7.10** e da **1.13.2** à **26.3**; mods **Fabric** em todas as versões listadas sem Forge.
 
 ## Como funciona
 
@@ -32,13 +32,26 @@ Desde a 0.0.10, quando o Forge 1.7.10 (10.13.4.1614) está nas bibliotecas, o Ny
 - O ModMenu lista mods Forge (tag verde), Fabric (laranja) e Nyx (azul).
 - Na primeira execução com Forge, o Nyx cria `config/splash.properties` com `enabled=false`, porque a tela de splash do Forge costuma travar em launchers Android.
 
+## Novidades da 0.0.17
+
+- **Forge 1.13+**: o Nyx abre o Forge original (ModLauncher, BootstrapLauncher e ForgeBootstrap). JSON em `launcher/versions/<Minecraft>/0.0.17-forge.json`.
+- Antes de usar, instale no launcher a **mesma versão do Forge** (campo `forgeVersion` em `launcher/index.json`) e abra uma vez.
+- Versões: 1.13.2, 1.14.2 a 1.14.4, 1.15 a 1.15.2, 1.16.1 a 1.16.3, 1.16.5, 1.17.1, 1.18 a 1.18.2, 1.19 a 1.19.4, 1.20 a 1.20.4, 1.20.6, 1.21, 1.21.1, 1.21.3 a 1.21.11, 26.1 a 26.3.
+- **Java** com Forge: 8 até a 1.16.5, 17 da 1.17 à 1.20.4, 21 da 1.20.6 à 1.21.11, 25 na 26.x.
+- **Forge + Fabric juntos** na 1.21.1, 1.21.3 a 1.21.11 e 26.1 a 26.3: o Nyx converte os mods Fabric de `mods/` em `mods/nyx-fabric.jar` antes de o Forge carregar. Nas outras versões com Forge, não coloque mods Fabric na pasta.
+- Limites do Fabric sobre o Forge: a Fabric API não funciona (mods que dependem dela são ignorados, com aviso no log) e alguns mixins que mexem em construtores não são aplicados.
+- Sem botão Mods nem tela de crash do Nyx no Forge 1.13+.
+- 1.16.4 ficou de fora: o próprio Forge dela quebra no Java 8 atual.
+- Fabric adicionado na 1.14.4, que faltava na 0.0.16.
+- Testado em Linux: cada versão com Forge abriu até o menu com um mod Forge de teste. Forge com mods Fabric abriu até o menu; entrada em mundo testada na 1.21.1. Não testado em celular.
+
 ## Novidades da 0.0.16
 
 - **Um jar para todas as versões**: a versão do jogo é detectada ao iniciar. Há um JSON por versão do Minecraft em `launcher/versions/`.
 - Versões: 1.6.1, 1.6.2, 1.6.4, 1.7.2 a 1.7.10, 1.8 a 1.8.9, 1.9.4, 1.10.2, 1.11.2, 1.12.2, 1.13.2, 1.14 a 1.21.11, 26.1 a 26.3.
 - **Java 21** até a 1.21.11 e **Java 25** na 26.x.
-- Fora da 1.7.10: só mods Fabric. A Fabric API (ou Legacy Fabric API) vai na pasta `mods/`. Ainda não há Forge, botão Mods, download do Modrinth nem tela de crash do Nyx.
-- Forge 1.13+ não é suportado. Forge 1.8.9 e 1.12.2 ainda não foi implementado.
+- Sem Forge, fora da 1.7.10: só mods Fabric. A Fabric API (ou Legacy Fabric API) vai na pasta `mods/`. Ainda não há botão Mods, download do Modrinth nem tela de crash do Nyx.
+- Forge 1.8.9 e 1.12.2 ainda não foi implementado.
 - Testado em Linux: cada versão listada abriu até o menu com um mod de teste (entrypoint e mixin). Entrada em mundo testada na 1.21.1. Não testado em celular.
 - 26.4 e 26.4.1 ficaram de fora: não abrem no ambiente de teste, com ou sem o Nyx.
 

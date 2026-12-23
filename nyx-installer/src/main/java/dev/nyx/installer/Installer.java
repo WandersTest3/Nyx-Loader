@@ -53,6 +53,9 @@ final class Installer {
         if (url == null) {
             throw new IOException(Text.get("error_variant"));
         }
+        if (forge && request.entry.forgeVersion != null && request.launcher.instances()) {
+            throw new IOException(Text.get("error_forge_instances"));
+        }
         String name = "Nyx-" + request.entry.game;
         if (request.launcher != Launcher.JSON && !Files.isDirectory(request.folder)) {
             throw new IOException(Text.get("error_folder") + " " + request.folder);

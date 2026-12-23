@@ -68,6 +68,7 @@ final class InstallerWindow {
     private final JLabel folderLabel = new JLabel();
     private final JButton browse = new FlatButton(Text.get("browse"), false);
     private final JCheckBox forge = new JCheckBox(Text.get("forge"), true);
+    private Catalog.Entry shown;
     private final JCheckBox separate = new JCheckBox(Text.get("separate"), true);
     private final JButton install = new FlatButton(Text.get("install"), true);
     private final JButton open = new FlatButton(Text.get("open_mods"), false);
@@ -382,8 +383,11 @@ final class InstallerWindow {
         Catalog.Entry entry = entry();
         boolean both = entry != null && entry.forge != null && entry.fabric != null;
         forge.setEnabled(both && !loading);
-        if (entry != null && !both) {
-            forge.setSelected(entry.forge != null);
+        if (entry != null && entry != shown) {
+            shown = entry;
+            forge.setSelected(entry.forge != null && (entry.forgeVersion == null || entry.fabric == null));
+            forge.setText(entry.forgeVersion == null ? Text.get("forge")
+                    : String.format(Text.get("forge_install"), entry.forgeVersion));
         }
         separate.setVisible(launcher() == Launcher.OFFICIAL);
         open.setVisible(false);
@@ -515,7 +519,10 @@ final class InstallerWindow {
         bar.set(100);
         String key = request.launcher == Launcher.JSON ? "done_json" : request.launcher == Launcher.OFFICIAL
                 ? "done_official" : request.launcher.instances() ? "done_instance" : "done_version";
-        message(Text.get(key) + " " + (request.launcher == Launcher.JSON ? result.file : result.name) + ".", GOOD);
+        String note = request.forge && request.entry.forgeVersion != null
+                ? " " + String.format(Text.get("forge_note"), request.entry.forgeVersion) : "";
+        message(Text.get(key) + " " + (request.launcher == Launcher.JSON ? result.file : result.name) + "." + note,
+                GOOD);
         openTarget = result.mods != null ? result.mods : result.file.getParent();
         open.setText(Text.get(result.mods != null ? "open_mods" : "open_folder"));
         open.setVisible(Desktop.isDesktopSupported() && Files.isDirectory(openTarget));

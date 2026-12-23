@@ -1,0 +1,103 @@
+{
+  "id": "nyx",
+  "version": "0.0.17",
+  "priority": 31000,
+  "libraries": [
+    {
+      "name": "dev.nyx:nyx-loader:0.0.17",
+      "downloads": {
+        "artifact": {
+          "path": "dev/nyx/nyx-loader/0.0.17/nyx-loader-0.0.17.jar",
+          "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.17/maven/dev/nyx/nyx-loader/0.0.17/nyx-loader-0.0.17.jar",
+          "size": 1401494,
+          "sha1": "74f7d9665e9bdf650a019335cf4577c952c6a74c"
+        }
+      }
+    },
+    {
+      "name": "org.ow2.asm:asm:9.8",
+      "downloads": {
+        "artifact": {
+          "path": "org/ow2/asm/asm/9.8/asm-9.8.jar",
+          "url": "https://maven.fabricmc.net/org/ow2/asm/asm/9.8/asm-9.8.jar",
+          "size": 126113,
+          "sha1": "dc19ecb3f7889b7860697215cae99c0f9b6f6b4b"
+        }
+      }
+    },
+    {
+      "name": "org.ow2.asm:asm-tree:9.8",
+      "downloads": {
+        "artifact": {
+          "path": "org/ow2/asm/asm-tree/9.8/asm-tree-9.8.jar",
+          "url": "https://maven.fabricmc.net/org/ow2/asm/asm-tree/9.8/asm-tree-9.8.jar",
+          "size": 51934,
+          "sha1": "018419ca5b77a2f81097c741e7872e6ab8d2f40d"
+        }
+      }
+    },
+    {
+      "name": "org.ow2.asm:asm-commons:9.8",
+      "downloads": {
+        "artifact": {
+          "path": "org/ow2/asm/asm-commons/9.8/asm-commons-9.8.jar",
+          "url": "https://maven.fabricmc.net/org/ow2/asm/asm-commons/9.8/asm-commons-9.8.jar",
+          "size": 73498,
+          "sha1": "36e4d212970388e5bd2c5180292012502df461bb"
+        }
+      }
+    },
+    {
+      "name": "org.ow2.asm:asm-util:9.8",
+      "downloads": {
+        "artifact": {
+          "path": "org/ow2/asm/asm-util/9.8/asm-util-9.8.jar",
+          "url": "https://maven.fabricmc.net/org/ow2/asm/asm-util/9.8/asm-util-9.8.jar",
+          "size": 94559,
+          "sha1": "395f1c1f035258511f27bc9b2583d76e4b143f59"
+        }
+      }
+    },
+    {
+      "name": "org.ow2.asm:asm-analysis:9.8",
+      "downloads": {
+        "artifact": {
+          "path": "org/ow2/asm/asm-analysis/9.8/asm-analysis-9.8.jar",
+          "url": "https://maven.fabricmc.net/org/ow2/asm/asm-analysis/9.8/asm-analysis-9.8.jar",
+          "size": 35151,
+          "sha1": "b9747a320844b6cb1eacd90d8ecfd260a16c01d3"
+        }
+      }
+    },
+    {
+      "name": "net.fabricmc:sponge-mixin:0.17.5+mixin.0.8.7",
+      "downloads": {
+        "artifact": {
+          "path": "net/fabricmc/sponge-mixin/0.17.5+mixin.0.8.7/sponge-mixin-0.17.5+mixin.0.8.7.jar",
+          "url": "https://maven.fabricmc.net/net/fabricmc/sponge-mixin/0.17.5+mixin.0.8.7/sponge-mixin-0.17.5+mixin.0.8.7.jar",
+          "size": 1551593,
+          "sha1": "0cef8519a91129d0c21fa03bb9378f0e8ca810e5"
+        }
+      }
+    },
+    {
+      "name": "net.fabricmc:intermediary:1.20.4:v2",
+      "downloads": {
+        "artifact": {
+          "path": "net/fabricmc/intermediary/1.20.4/intermediary-1.20.4-v2.jar",
+          "url": "https://maven.fabricmc.net/net/fabricmc/intermediary/1.20.4/intermediary-1.20.4-v2.jar",
+          "size": 539409,
+          "sha1": "24eb81a03e2ec74bb966baffdbc0b45dc0df5e00"
+        }
+      }
+    }
+  ],
+  "mainClass": "dev.nyx.loader.launch.NyxMain",
+  "javaVersion": {
+    "component": "java-runtime-delta",
+    "majorVersion": 21
+  },
+  "releaseTime": "2023-12-07T12:56:20+00:00",
+  "time": "2023-12-07T12:56:20+00:00",
+  "type": "release"
+}

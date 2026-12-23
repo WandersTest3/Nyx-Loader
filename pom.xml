@@ -6,13 +6,15 @@
 
     <groupId>dev.nyx</groupId>
     <artifactId>nyx-parent</artifactId>
-    <version>0.0.16</version>
+    <version>0.0.17</version>
     <packaging>pom</packaging>
     <name>Nyx Parent</name>
 
     <modules>
         <module>nyx-mc171-stubs</module>
         <module>nyx-loader</module>
+        <module>nyx-forge-fabric</module>
+        <module>nyx-forge</module>
         <module>nyx-installer</module>
         <module>examples/fps-counter</module>
         <module>examples/fabric-example</module>

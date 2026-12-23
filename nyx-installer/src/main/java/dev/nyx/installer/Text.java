@@ -19,6 +19,9 @@ final class Text {
         put("folder_json", "Salvar em", "Save to");
         put("browse", "Procurar", "Browse");
         put("forge", "Incluir Forge (mods Forge e Fabric)", "Include Forge (Forge and Fabric mods)");
+        put("forge_install", "Incluir Forge %s (instale o Forge antes)", "Include Forge %s (install Forge first)");
+        put("forge_note", "Requer o Forge %s j\u00e1 instalado neste launcher.", "Requires Forge %s already installed in this launcher.");
+        put("error_forge_instances", "Forge 1.13+ com o Nyx ainda n\u00e3o funciona em Prism/MultiMC.", "Forge 1.13+ with Nyx does not work on Prism/MultiMC yet.");
         put("separate", "Usar pasta separada para mods e mundos", "Use a separate folder for mods and worlds");
         put("install", "Instalar", "Install");
         put("installing", "Instalando...", "Installing...");
@@ -42,7 +45,7 @@ final class Text {
         put("step_done", "Conclu\u00eddo.", "Done.");
         put("done_official", "Nyx instalado. Feche e abra o Minecraft Launcher e escolha o perfil", "Nyx installed. Close and reopen the Minecraft Launcher and pick the profile");
         put("done_instance", "Nyx instalado. Feche e abra o launcher e inicie a inst\u00e2ncia", "Nyx installed. Close and reopen the launcher and start the instance");
-        put("done_version", "Nyx instalado. Atualize a lista do launcher, escolha Java 21 e inicie a vers\u00e3o", "Nyx installed. Refresh the launcher list, choose Java 21 and start the version");
+        put("done_version", "Nyx instalado. Atualize a lista do launcher, inicie a vers\u00e3o", "Nyx installed. Refresh the launcher list and start the version");
         put("done_json", "Arquivo salvo. Copie para versions/Nyx-<Minecraft> no celular:", "File saved. Copy it to versions/Nyx-<Minecraft> on the phone:");
         put("error_index", "N\u00e3o foi poss\u00edvel carregar as vers\u00f5es. Verifique a internet.", "Could not load the versions. Check your internet connection.");
         put("error_install", "A instala\u00e7\u00e3o falhou:", "Installation failed:");

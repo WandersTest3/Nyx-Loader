@@ -10,7 +10,7 @@ final class Catalog {
     private static final String RAW = "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/";
     private static final String BRANCHES = "https://api.github.com/repos/WandersTest3/Nyx-Loader/branches?per_page=100";
     private static final String INDEX = "/launcher/index.json";
-    private static final String BUILT_WITH = "v0.0.16";
+    private static final String BUILT_WITH = "v0.0.17";
 
     private Catalog() {
     }
@@ -20,12 +20,14 @@ final class Catalog {
         final String version;
         final String forge;
         final String fabric;
+        final String forgeVersion;
 
-        Entry(String game, String version, String forge, String fabric) {
+        Entry(String game, String version, String forge, String fabric, String forgeVersion) {
             this.game = game;
             this.version = version;
             this.forge = forge;
             this.fabric = fabric;
+            this.forgeVersion = forgeVersion;
         }
     }
 
@@ -78,8 +80,14 @@ final class Catalog {
                 Map<String, Object> item = Json.object(raw);
                 String forge = string(item.get("full"));
                 String fabric = string(item.get("fullFabric"));
+                String forgeVersion = null;
+                if (forge == null) {
+                    forge = string(item.get("forgeInstall"));
+                    forgeVersion = forge == null ? null : string(item.get("forgeVersion"));
+                }
                 if (forge != null || fabric != null) {
-                    result.add(new Entry(string(item.get("game")), string(item.get("version")), forge, fabric));
+                    result.add(new Entry(string(item.get("game")), string(item.get("version")), forge, fabric,
+                            forgeVersion));
                 }
             }
         } catch (RuntimeException error) {

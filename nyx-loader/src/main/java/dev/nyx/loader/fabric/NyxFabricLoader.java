@@ -65,9 +65,23 @@ public final class NyxFabricLoader implements FabricLoader {
 
     public static NyxFabricLoader get() {
         if (instance == null) {
+            initializeForge();
+        }
+        if (instance == null) {
             throw new IllegalStateException("Nyx Fabric compatibility is not initialized yet");
         }
         return instance;
+    }
+
+    private static void initializeForge() {
+        try {
+            Class.forName("dev.nyx.forge.game.Bridge", true, NyxFabricLoader.class.getClassLoader())
+                    .getMethod("init").invoke(null);
+        } catch (ClassNotFoundException absent) {
+            return;
+        } catch (ReflectiveOperationException error) {
+            throw new IllegalStateException("Could not initialize the Fabric loader on Forge", error);
+        }
     }
 
     public static boolean isReady() {

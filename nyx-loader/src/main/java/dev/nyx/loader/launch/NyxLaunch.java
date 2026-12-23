@@ -36,6 +36,13 @@ public final class NyxLaunch {
         loader = value;
     }
 
+    public static void attachForge(GameLoader value) {
+        loader = value;
+        mappings = TinyMappings.empty();
+        forge = true;
+        unobfuscated = true;
+    }
+
     public static TinyMappings mappings() {
         return mappings;
     }

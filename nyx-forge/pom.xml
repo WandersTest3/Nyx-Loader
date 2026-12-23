@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>dev.nyx</groupId>
+        <artifactId>nyx-parent</artifactId>
+        <version>0.0.17</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>nyx-forge</artifactId>
+    <name>Nyx Forge</name>
+
+    <properties>
+        <maven.compiler.release>8</maven.compiler.release>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>dev.nyx</groupId>
+            <artifactId>nyx-forge-fabric</artifactId>
+            <version>${project.version}</version>
+            <scope>provided</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-antrun-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <phase>process-resources</phase>
+                        <goals>
+                            <goal>run</goal>
+                        </goals>
+                        <configuration>
+                            <target>
+                                <copy file="${project.basedir}/../nyx-loader/target/nyx-loader-${project.version}.jar"
+                                      tofile="${project.build.outputDirectory}/nyx/runtime/loader.jar" overwrite="true"/>
+                                <copy file="${project.basedir}/../nyx-forge-fabric/target/nyx-forge-fabric-${project.version}.jar"
+                                      tofile="${project.build.outputDirectory}/nyx/runtime/bridge.jar" overwrite="true"/>
+                            </target>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+</project>

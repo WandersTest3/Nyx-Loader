@@ -24,7 +24,7 @@ public final class NyxInstaller {
                 fail("Unexpected argument: " + arg);
             }
             String key = arg.substring(2);
-            if (key.equals("list") || key.equals("no-forge") || key.equals("shared") || key.equals("libraries")) {
+            if (key.equals("list") || key.equals("no-forge") || key.equals("forge") || key.equals("shared") || key.equals("libraries")) {
                 options.put(key, "true");
             } else {
                 if (i + 1 >= args.length) {
@@ -74,12 +74,16 @@ public final class NyxInstaller {
         }
         Path folder = options.containsKey("dir") ? Paths.get(options.get("dir")) : request.launcher.defaultFolder();
         request.folder = folder.toAbsolutePath();
-        request.forge = !options.containsKey("no-forge");
+        request.forge = request.entry.forgeVersion == null ? !options.containsKey("no-forge")
+                : options.containsKey("forge");
         request.separate = !options.containsKey("shared");
         request.libraries = options.containsKey("libraries");
         Installer.Result result = Installer.install(request, (percent, message) -> System.out.println("[" + percent
                 + "%] " + message));
         System.out.println("Installed " + result.name + " (Nyx " + request.entry.version + "): " + result.file);
+        if (request.forge && request.entry.forgeVersion != null) {
+            System.out.println(String.format(Text.get("forge_note"), request.entry.forgeVersion));
+        }
         if (result.mods != null) {
             System.out.println("Mods: " + result.mods);
         }
@@ -89,7 +93,7 @@ public final class NyxInstaller {
         System.out.println("NyxInstaller                      open the window");
         System.out.println("NyxInstaller --list               list the versions");
         System.out.println("NyxInstaller --launcher official|prism|multimc|hmcl|other|json [--dir <folder>] [--mc 1.7.10]"
-                + " [--version <nyx>] [--no-forge] [--shared] [--libraries] [--index <url>] [--lang pt|en]");
+                + " [--version <nyx>] [--no-forge] [--forge] [--shared] [--libraries] [--index <url>] [--lang pt|en]");
     }
 
     private static void fail(String message) {
