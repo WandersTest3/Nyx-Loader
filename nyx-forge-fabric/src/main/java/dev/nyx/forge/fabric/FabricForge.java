@@ -36,6 +36,8 @@ public final class FabricForge {
 
     public static final String OUTPUT = "nyx-fabric.jar";
 
+    private static final List<String> FABRIC_API = Arrays.asList("fabric-api", "fabric");
+
     private FabricForge() {
     }
 
@@ -54,11 +56,12 @@ public final class FabricForge {
                     continue;
                 }
                 try (ZipFile zip = new ZipFile(file)) {
-                    boolean forge = zip.getEntry("META-INF/mods.toml") != null;
-                    if (!forge && zip.getEntry("fabric.mod.json") != null) {
+                    if (zip.getEntry("META-INF/mods.toml") == null && zip.getEntry("fabric.mod.json") != null) {
                         candidates.add(file);
-                    } else if (forge && zip.stream().anyMatch(e -> e.getName().toLowerCase().contains("mixinextras"))) {
-                        mixinExtrasPresent = true;
+                        continue;
+                    }
+                    try (InputStream input = Files.newInputStream(file.toPath())) {
+                        mixinExtrasPresent |= bundlesMixinExtras(input);
                     }
                 } catch (IOException error) {
                     NyxRuntime.log("Skipping " + file.getName() + ": " + error.getMessage());
@@ -132,6 +135,20 @@ public final class FabricForge {
         NyxRuntime.log(index.size() + " Fabric mod(s) converted for Forge");
     }
 
+    private static boolean bundlesMixinExtras(InputStream jar) throws IOException {
+        ZipInputStream zip = new ZipInputStream(jar);
+        for (ZipEntry entry; (entry = zip.getNextEntry()) != null;) {
+            String name = entry.getName();
+            if (name.startsWith("com/llamalad7/mixinextras/")) {
+                return true;
+            }
+            if (name.endsWith(".jar") && bundlesMixinExtras(new java.io.ByteArrayInputStream(readAll(zip)))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private static void removeMissingDependencies(List<File> candidates, String game) {
         boolean changed = true;
         while (changed) {
@@ -158,6 +175,9 @@ public final class FabricForge {
             }
             for (Map.Entry<File, List<Map<?, ?>>> entry : found.entrySet()) {
                 String reason = entry.getValue().isEmpty() ? "invalid fabric.mod.json" : null;
+                if (reason == null && FABRIC_API.contains(String.valueOf(entry.getValue().get(0).get("id")))) {
+                    reason = "Fabric API does not work on Forge";
+                }
                 if (reason == null) {
                     Object depends = entry.getValue().get(0).get("depends");
                     if (depends instanceof Map) {

@@ -148,6 +148,9 @@ final class JarMerger {
     }
 
     void addRuntime(Path loaderJar, Path bridgeJar, boolean mixinExtrasPresent) throws IOException {
+        if (mixinExtrasPresent) {
+            entries.keySet().removeIf(name -> name.startsWith("com/llamalad7/mixinextras/"));
+        }
         try (ZipFile zip = new ZipFile(loaderJar.toFile())) {
             Enumeration<? extends ZipEntry> all = zip.entries();
             while (all.hasMoreElements()) {

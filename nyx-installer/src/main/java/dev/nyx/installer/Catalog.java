@@ -10,7 +10,7 @@ final class Catalog {
     private static final String RAW = "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/";
     private static final String BRANCHES = "https://api.github.com/repos/WandersTest3/Nyx-Loader/branches?per_page=100";
     private static final String INDEX = "/launcher/index.json";
-    private static final String BUILT_WITH = "v0.0.18";
+    private static final String BUILT_WITH = "v0.0.19";
 
     private Catalog() {
     }
