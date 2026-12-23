@@ -5,8 +5,10 @@ import dev.nyx.installer.Api;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.TimeZone;
@@ -42,6 +44,49 @@ final class Setup {
         if (target.family == Target.Family.PROFILES) {
             profile(tree, minecraft, name, icon);
         }
+    }
+
+    static final class Report {
+        final List<String> updated = new ArrayList<>();
+        final List<String> current = new ArrayList<>();
+        final List<String> failed = new ArrayList<>();
+    }
+
+    static Report update(Tree tree, List<Api.Version> catalog) throws IOException {
+        Uri minecraft = tree.game();
+        if (minecraft == null) {
+            throw new MissingFolder();
+        }
+        Report report = new Report();
+        Uri versions = tree.child(minecraft, "versions");
+        if (versions == null) {
+            return report;
+        }
+        for (Map.Entry<String, Uri> folder : tree.children(versions).entrySet()) {
+            String name = folder.getKey();
+            try {
+                Uri file = tree.child(folder.getValue(), name + ".json");
+                if (file == null) {
+                    continue;
+                }
+                byte[] old = tree.read(file);
+                Api.Update update = Api.update(old, catalog);
+                if (update == null) {
+                    continue;
+                }
+                byte[] json = update.download(name);
+                if (json == null) {
+                    report.current.add(name + " (" + update.from + ")");
+                    continue;
+                }
+                tree.write(folder.getValue(), name + ".json.bak", old);
+                tree.write(folder.getValue(), name + ".json", json);
+                report.updated.add(name + ": " + update.from + " → " + update.to);
+            } catch (IOException error) {
+                report.failed.add(name);
+            }
+        }
+        return report;
     }
 
     private static void profile(Tree tree, Uri minecraft, String name, byte[] icon) throws IOException {

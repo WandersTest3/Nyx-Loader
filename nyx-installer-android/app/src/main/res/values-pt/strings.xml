@@ -48,4 +48,10 @@
     <string name="error_folder">A pasta .minecraft não foi encontrada ali. Abra o launcher uma vez e escolha a pasta .minecraft dele.</string>
     <string name="error_picker">Este celular não tem seletor de pastas. Escolha \"Salvar só o JSON\".</string>
     <string name="error_variant">Esta versão não tem essa opção.</string>
+    <string name="update">Atualizar Nyx instalado</string>
+    <string name="step_update">Verificando as versões instaladas…</string>
+    <string name="updated">Atualizadas:\n%1$s</string>
+    <string name="up_to_date">Já estão na versão mais recente:\n%1$s</string>
+    <string name="update_failed">Não foi possível atualizar:\n%1$s</string>
+    <string name="none_installed">Nenhuma versão do Nyx encontrada nesta pasta.</string>
 </resources>

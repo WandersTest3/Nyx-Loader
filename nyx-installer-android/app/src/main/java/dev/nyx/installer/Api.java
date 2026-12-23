@@ -31,6 +31,45 @@ public final class Api {
         }
     }
 
+    public static final class Update {
+        public final String game;
+        public final String from;
+        public final String to;
+        private final String url;
+
+        private Update(String game, String from, String to, String url) {
+            this.game = game;
+            this.from = from;
+            this.to = to;
+            this.url = url;
+        }
+
+        public byte[] download(String versionName) throws IOException {
+            return url == null ? null : Api.download(url, versionName);
+        }
+    }
+
+    public static Update update(byte[] installed, List<Version> versions) {
+        Installed found;
+        try {
+            found = Installed.read(parse(new String(installed, java.nio.charset.StandardCharsets.UTF_8)));
+        } catch (IOException error) {
+            return null;
+        }
+        if (found == null) {
+            return null;
+        }
+        for (Version option : versions) {
+            String url = found.forge ? option.forge : option.fabric;
+            if (option.game.equals(found.game) && url != null) {
+                boolean newer = Catalog.compare(option.version, found.version) > 0;
+                return new Update(found.game, found.version, newer ? option.version : found.version,
+                        newer ? url : null);
+            }
+        }
+        return null;
+    }
+
     public static List<Version> versions() throws IOException {
         List<Version> result = new ArrayList<>();
         for (Catalog.Entry entry : Catalog.load(null)) {

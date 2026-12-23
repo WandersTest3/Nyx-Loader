@@ -11,6 +11,8 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.Arrays;
+import java.util.Map;
+import java.util.TreeMap;
 
 final class Tree {
 
@@ -71,6 +73,20 @@ final class Tree {
                 }
             }
             return null;
+        } catch (RuntimeException error) {
+            throw new IOException(error);
+        }
+    }
+
+    Map<String, Uri> children(Uri parent) throws IOException {
+        Uri children = DocumentsContract.buildChildDocumentsUriUsingTree(tree, DocumentsContract.getDocumentId(parent));
+        String[] columns = {Document.COLUMN_DOCUMENT_ID, Document.COLUMN_DISPLAY_NAME};
+        Map<String, Uri> result = new TreeMap<>();
+        try (Cursor cursor = resolver.query(children, columns, null, null, null)) {
+            while (cursor != null && cursor.moveToNext()) {
+                result.put(cursor.getString(1), DocumentsContract.buildDocumentUriUsingTree(tree, cursor.getString(0)));
+            }
+            return result;
         } catch (RuntimeException error) {
             throw new IOException(error);
         }

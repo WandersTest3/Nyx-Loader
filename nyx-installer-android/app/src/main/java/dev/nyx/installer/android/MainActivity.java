@@ -61,6 +61,8 @@ public final class MainActivity extends Activity {
     private TextView install;
     private TextView open;
     private TextView folder;
+    private TextView update;
+    private boolean updating;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -156,6 +158,10 @@ public final class MainActivity extends Activity {
         install = button(true);
         install.setOnClickListener(view -> start());
         column.addView(install, params(16));
+        update = button(false);
+        update.setText(R.string.update);
+        update.setOnClickListener(view -> startUpdate());
+        column.addView(update, params(10));
         open = button(false);
         open.setVisibility(View.GONE);
         column.addView(open, params(10));
@@ -269,12 +275,13 @@ public final class MainActivity extends Activity {
         }
         forge.setEnabled(both && !busy);
         boolean enabled = !busy;
-        for (View view : new View[] {gameField, versionField, targetField, install, folder}) {
+        for (View view : new View[] {gameField, versionField, targetField, install, update, folder}) {
             view.setEnabled(enabled);
             view.setAlpha(enabled ? 1.0F : 0.6F);
         }
         progress.setVisibility(busy ? View.VISIBLE : View.INVISIBLE);
         install.setText(failed ? R.string.retry : R.string.install);
+        update.setVisibility(target == Target.JSON ? View.GONE : View.VISIBLE);
         folder.setVisibility(target != Target.JSON && permission() != null ? View.VISIBLE : View.GONE);
     }
 
@@ -431,6 +438,7 @@ public final class MainActivity extends Activity {
         if (busy || selected() == null) {
             return;
         }
+        updating = false;
         open.setVisibility(View.GONE);
         if (target == Target.JSON) {
             Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
@@ -444,6 +452,48 @@ public final class MainActivity extends Activity {
         } else {
             install(granted);
         }
+    }
+
+    private void startUpdate() {
+        if (failed) {
+            load();
+            return;
+        }
+        if (busy || versions.isEmpty()) {
+            return;
+        }
+        updating = true;
+        open.setVisibility(View.GONE);
+        Uri granted = permission();
+        if (granted == null) {
+            explainFolder();
+        } else {
+            update(granted);
+        }
+    }
+
+    private void update(Uri uri) {
+        List<Api.Version> catalog = versions;
+        Setup.Report[] report = new Setup.Report[1];
+        run(() -> {
+            runOnUiThread(() -> message(getString(R.string.step_update), R.color.muted));
+            report[0] = Setup.update(new Tree(getContentResolver(), uri), catalog);
+        }, () -> {
+            List<String> lines = new ArrayList<>();
+            if (!report[0].updated.isEmpty()) {
+                lines.add(getString(R.string.updated, String.join("\n", report[0].updated)));
+            }
+            if (!report[0].current.isEmpty()) {
+                lines.add(getString(R.string.up_to_date, String.join("\n", report[0].current)));
+            }
+            if (!report[0].failed.isEmpty()) {
+                lines.add(getString(R.string.update_failed, String.join("\n", report[0].failed)));
+            }
+            if (lines.isEmpty()) {
+                lines.add(getString(R.string.none_installed));
+            }
+            message(String.join("\n\n", lines), report[0].failed.isEmpty() ? R.color.good : R.color.bad);
+        });
     }
 
     private void explainFolder() {
@@ -481,7 +531,11 @@ public final class MainActivity extends Activity {
             getContentResolver().takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION
                     | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
             preferences.edit().putString("folder." + target.name(), uri.toString()).apply();
-            install(uri);
+            if (updating) {
+                update(uri);
+            } else {
+                install(uri);
+            }
         } else if (code == SAVE_FILE) {
             run(() -> Tree.write(getContentResolver(), uri, download()), () -> {
                 message(getString(R.string.done_json, Setup.versionName(game)) + forgeNote(), R.color.good);

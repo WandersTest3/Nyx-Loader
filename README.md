@@ -4,7 +4,7 @@
 
 Mod loader client-side para Minecraft Java Edition. Em desenvolvimento.
 
-**Versão atual: 0.0.19**: um único loader para várias versões do Minecraft, da **1.6.1** à **26.3**. Há mods Forge na **1.7.10** e da **1.13.2** à **26.3**; mods **Fabric** em todas as versões listadas sem Forge.
+**Versão atual: 0.0.20**: um único loader para várias versões do Minecraft, da **1.6.1** à **26.3**. Há mods Forge na **1.7.10** e da **1.13.2** à **26.3**; mods **Fabric** em todas as versões listadas sem Forge.
 
 ## Como funciona
 
@@ -31,6 +31,10 @@ Desde a 0.0.10, quando o Forge 1.7.10 (10.13.4.1614) está nas bibliotecas, o Ny
 - Sem o Forge nas bibliotecas, o Nyx volta ao modo só Fabric da 0.0.4 e avisa no log quando encontra um mod Forge.
 - O ModMenu lista mods Forge (tag verde), Fabric (laranja) e Nyx (azul).
 - Na primeira execução com Forge, o Nyx cria `config/splash.properties` com `enabled=false`, porque a tela de splash do Forge costuma travar em launchers Android.
+
+## Novidades da 0.0.20
+
+- Instalador Android: botão **Atualizar Nyx instalado**. Atualiza as versões do Nyx encontradas na pasta do launcher e guarda o JSON anterior como `.json.bak`. Os mods não são alterados.
 
 ## Novidades da 0.0.19
 

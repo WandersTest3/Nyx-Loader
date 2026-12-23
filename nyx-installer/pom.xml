@@ -7,7 +7,7 @@
     <parent>
         <groupId>dev.nyx</groupId>
         <artifactId>nyx-parent</artifactId>
-        <version>0.0.19</version>
+        <version>0.0.20</version>
     </parent>
 
     <artifactId>nyx-installer</artifactId>

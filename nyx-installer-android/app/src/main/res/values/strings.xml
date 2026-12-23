@@ -48,4 +48,10 @@
     <string name="error_folder">The .minecraft folder was not found there. Open the launcher once and choose its .minecraft folder.</string>
     <string name="error_picker">This phone has no folder picker. Choose \"Save only the JSON\".</string>
     <string name="error_variant">This version does not have that option.</string>
+    <string name="update">Update installed Nyx</string>
+    <string name="step_update">Checking installed versions…</string>
+    <string name="updated">Updated:\n%1$s</string>
+    <string name="up_to_date">Already on the latest version:\n%1$s</string>
+    <string name="update_failed">Could not update:\n%1$s</string>
+    <string name="none_installed">No Nyx version found in this folder.</string>
 </resources>
