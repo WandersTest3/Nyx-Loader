@@ -16,12 +16,14 @@ public final class Api {
         public final String version;
         public final String forge;
         public final String fabric;
+        public final String forgeVersion;
 
         Version(Catalog.Entry entry) {
             game = entry.game;
             version = entry.version;
             forge = entry.forge;
             fabric = entry.fabric;
+            forgeVersion = entry.forgeVersion;
         }
     }
 

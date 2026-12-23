@@ -77,7 +77,6 @@ public final class MainActivity extends Activity {
             }
         }
         setContentView(build());
-        forge.setChecked(preferences.getBoolean("forge", true));
         refresh();
         load();
     }
@@ -137,7 +136,10 @@ public final class MainActivity extends Activity {
         forge.setPadding(dp(8), 0, 0, 0);
         forge.setOnCheckedChangeListener((view, checked) -> {
             if (forge.isEnabled()) {
-                preferences.edit().putBoolean("forge", checked).apply();
+                Api.Version chosen = selected();
+                if (chosen != null) {
+                    preferences.edit().putBoolean(forgeKey(chosen), checked).apply();
+                }
             }
         });
         column.addView(forge, params(12));
@@ -258,6 +260,12 @@ public final class MainActivity extends Activity {
         set(versionField, chosen == null ? "…" : versionLabel(chosen));
         set(targetField, getString(target.name));
         boolean both = chosen != null && chosen.forge != null && chosen.fabric != null;
+        forge.setEnabled(false);
+        if (chosen != null) {
+            forge.setChecked(includeForge(chosen));
+            forge.setText(chosen.forgeVersion == null ? getString(R.string.forge)
+                    : getString(R.string.forge_install, chosen.forgeVersion));
+        }
         forge.setEnabled(both && !busy);
         boolean enabled = !busy;
         for (View view : new View[] {gameField, versionField, targetField, install, folder}) {
@@ -267,6 +275,21 @@ public final class MainActivity extends Activity {
         progress.setVisibility(busy ? View.VISIBLE : View.INVISIBLE);
         install.setText(failed ? R.string.retry : R.string.install);
         folder.setVisibility(target != Target.JSON && permission() != null ? View.VISIBLE : View.GONE);
+    }
+
+    private static String forgeKey(Api.Version option) {
+        return option.forgeVersion == null ? "forge" : "forge13";
+    }
+
+    private boolean includeForge(Api.Version option) {
+        return option.forge != null && (option.fabric == null
+                || preferences.getBoolean(forgeKey(option), option.forgeVersion == null));
+    }
+
+    private String forgeNote() {
+        Api.Version chosen = selected();
+        return chosen == null || chosen.forgeVersion == null || !includeForge(chosen) ? ""
+                : "\n" + getString(R.string.forge_note, chosen.forgeVersion);
     }
 
     private void message(String value, int color) {
@@ -460,7 +483,7 @@ public final class MainActivity extends Activity {
             install(uri);
         } else if (code == SAVE_FILE) {
             run(() -> Tree.write(getContentResolver(), uri, download()), () -> {
-                message(getString(R.string.done_json, Setup.versionName(game)), R.color.good);
+                message(getString(R.string.done_json, Setup.versionName(game)) + forgeNote(), R.color.good);
             });
         }
     }
@@ -511,7 +534,7 @@ public final class MainActivity extends Activity {
         if (chosen == null) {
             throw new IOException(getString(R.string.error_variant));
         }
-        String url = preferences.getBoolean("forge", true) && chosen.forge != null ? chosen.forge : chosen.fabric;
+        String url = includeForge(chosen) ? chosen.forge : chosen.fabric;
         if (url == null) {
             throw new IOException(getString(R.string.error_variant));
         }
@@ -528,7 +551,7 @@ public final class MainActivity extends Activity {
             String name = Setup.versionName(game);
             int text = chosen.family == Target.Family.FCL ? R.string.done_fcl
                     : chosen.family == Target.Family.PROFILES ? R.string.done_profile : R.string.done_version;
-            message(getString(text, name) + "\n" + getString(R.string.mods_hint, name), R.color.good);
+            message(getString(text, name) + "\n" + getString(R.string.mods_hint, name) + forgeNote(), R.color.good);
             Intent launcher = chosen.packageName == null ? null
                     : getPackageManager().getLaunchIntentForPackage(chosen.packageName);
             if (launcher != null) {

@@ -8,6 +8,8 @@
     <string name="launcher">Launcher</string>
     <string name="latest">%1$s (latest)</string>
     <string name="forge">Include Forge (Forge and Fabric mods)</string>
+    <string name="forge_install">Include Forge %1$s (install Forge first)</string>
+    <string name="forge_note">Requires Forge %1$s already installed in this launcher. Open it once before using Nyx.</string>
     <string name="install">Install</string>
     <string name="installing">Installing…</string>
     <string name="retry">Try again</string>
@@ -35,7 +37,7 @@
     <string name="step_files">Writing the files…</string>
     <string name="done_fcl">Nyx installed. In FCL, refresh the version list and choose %1$s.</string>
     <string name="done_profile">Nyx installed. Close and reopen the launcher and choose the profile %1$s.</string>
-    <string name="done_version">Nyx installed. Refresh the version list and choose %1$s. Use Java 21.</string>
+    <string name="done_version">Nyx installed. Refresh the version list and choose %1$s.</string>
     <string name="done_json">File saved. It goes in versions/%1$s, inside the .minecraft folder of the launcher.</string>
     <string name="mods_hint">Mods go in versions/%1$s/mods.</string>
     <string name="error_index">Could not load the versions. Check your internet connection. (%1$s)</string>

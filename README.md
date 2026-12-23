@@ -40,6 +40,7 @@ Desde a 0.0.10, quando o Forge 1.7.10 (10.13.4.1614) está nas bibliotecas, o Ny
 - **Java** com Forge: 8 até a 1.16.5, 17 da 1.17 à 1.20.4, 21 da 1.20.6 à 1.21.11, 25 na 26.x.
 - **Forge + Fabric juntos** na 1.21.1, 1.21.3 a 1.21.11 e 26.1 a 26.3: o Nyx converte os mods Fabric de `mods/` em `mods/nyx-fabric.jar` antes de o Forge carregar. Nas outras versões com Forge, não coloque mods Fabric na pasta.
 - Limites do Fabric sobre o Forge: a Fabric API não funciona (mods que dependem dela são ignorados, com aviso no log) e alguns mixins que mexem em construtores não são aplicados.
+- Instalador: `installer/NyxInstaller-0.0.17.apk`, `.exe` e `.jar` oferecem o Forge 1.13+ (desmarcado por padrão).
 - Sem botão Mods nem tela de crash do Nyx no Forge 1.13+.
 - 1.16.4 ficou de fora: o próprio Forge dela quebra no Java 8 atual.
 - Fabric adicionado na 1.14.4, que faltava na 0.0.16.

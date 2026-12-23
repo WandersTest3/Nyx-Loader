@@ -8,6 +8,8 @@
     <string name="launcher">Launcher</string>
     <string name="latest">%1$s (mais recente)</string>
     <string name="forge">Incluir Forge (mods Forge e Fabric)</string>
+    <string name="forge_install">Incluir Forge %1$s (instale o Forge antes)</string>
+    <string name="forge_note">Requer o Forge %1$s já instalado neste launcher. Abra-o uma vez antes de usar o Nyx.</string>
     <string name="install">Instalar</string>
     <string name="installing">Instalando…</string>
     <string name="retry">Tentar de novo</string>
@@ -35,7 +37,7 @@
     <string name="step_files">Gravando os arquivos…</string>
     <string name="done_fcl">Nyx instalado. No FCL, atualize a lista de versões e escolha %1$s.</string>
     <string name="done_profile">Nyx instalado. Feche e abra o launcher e escolha o perfil %1$s.</string>
-    <string name="done_version">Nyx instalado. Atualize a lista de versões e escolha %1$s. Use o Java 21.</string>
+    <string name="done_version">Nyx instalado. Atualize a lista de versões e escolha %1$s.</string>
     <string name="done_json">Arquivo salvo. Ele vai em versions/%1$s, dentro da pasta .minecraft do launcher.</string>
     <string name="mods_hint">Os mods ficam em versions/%1$s/mods.</string>
     <string name="error_index">Não foi possível carregar as versões. Verifique a internet. (%1$s)</string>
