@@ -38,9 +38,10 @@ public final class AccessWidener {
         if (head.length < 3 || !(head[0].equals("accessWidener") || head[0].equals("classTweaker"))) {
             throw new IOException("Invalid access widener header in " + where + ": " + header);
         }
-        if (!head[2].equals("intermediary")) {
+        String runtime = dev.nyx.loader.launch.NyxLaunch.isUnobfuscated() ? "official" : "intermediary";
+        if (!head[2].equals(runtime)) {
             throw new IOException("Access widener " + where + " uses namespace " + head[2]
-                    + ", but the runtime namespace is intermediary");
+                    + ", but the runtime namespace is " + runtime);
         }
         String line;
         int number = 1;

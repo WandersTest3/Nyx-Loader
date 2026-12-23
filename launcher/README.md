@@ -26,4 +26,4 @@ A launcher merges it over the game version (and Forge, when present) using `prio
 
 `java -jar NyxInstaller-<version>.jar --launcher official|prism|multimc|hmcl|other|json [--dir <folder>] [--mc 1.7.10] [--version <nyx>] [--no-forge] [--shared] [--libraries]`
 
-The installer runs on Java 8 or newer. The game needs Java 21.
+The installer runs on Java 8 or newer. The game needs Java 21, or Java 25 on Minecraft 26.x. Since 0.0.16 only the 1.7.10 entries have `full` (Forge); other game versions have `url` and `fullFabric`.

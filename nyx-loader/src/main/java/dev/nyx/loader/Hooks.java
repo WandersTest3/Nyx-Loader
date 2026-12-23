@@ -21,14 +21,19 @@ public final class Hooks {
         renderThread = Thread.currentThread();
         NyxFabricLoader loader = NyxFabricLoader.get();
         loader.setGameInstance(game);
-        apiHook("beforeEntrypoints", game);
+        boolean nativeApi = dev.nyx.loader.launch.GameVersion.hasNativeAdapter();
+        if (nativeApi) {
+            apiHook("beforeEntrypoints", game);
+        }
         loader.invokeEntrypoints("main", ModInitializer.class, ModInitializer::onInitialize);
         loader.invokeEntrypoints("client", ClientModInitializer.class, ClientModInitializer::onInitializeClient);
         loader.invokeEntrypoints("init", net.ornithemc.osl.entrypoints.api.ModInitializer.class,
                 net.ornithemc.osl.entrypoints.api.ModInitializer::init);
         loader.invokeEntrypoints("client-init", net.ornithemc.osl.entrypoints.api.client.ClientModInitializer.class,
                 net.ornithemc.osl.entrypoints.api.client.ClientModInitializer::initClient);
-        apiHook("afterEntrypoints", game);
+        if (nativeApi) {
+            apiHook("afterEntrypoints", game);
+        }
         NyxRuntime.log("Fabric entrypoints done");
     }
 

@@ -4,7 +4,7 @@
 
 Mod loader client-side para Minecraft Java Edition. Em desenvolvimento.
 
-**Versão atual: 0.0.15**: Minecraft **1.7.10**, **Java 21**, mods **Forge** e mods **Fabric** (Legacy Fabric) juntos, além dos mods do Nyx.
+**Versão atual: 0.0.16**: um único loader para várias versões do Minecraft, da **1.6.1** à **26.3**. Na **1.7.10** há mods Forge, Fabric e do Nyx; nas demais, mods **Fabric**.
 
 ## Como funciona
 
@@ -31,6 +31,16 @@ Desde a 0.0.10, quando o Forge 1.7.10 (10.13.4.1614) está nas bibliotecas, o Ny
 - Sem o Forge nas bibliotecas, o Nyx volta ao modo só Fabric da 0.0.4 e avisa no log quando encontra um mod Forge.
 - O ModMenu lista mods Forge (tag verde), Fabric (laranja) e Nyx (azul).
 - Na primeira execução com Forge, o Nyx cria `config/splash.properties` com `enabled=false`, porque a tela de splash do Forge costuma travar em launchers Android.
+
+## Novidades da 0.0.16
+
+- **Um jar para todas as versões**: a versão do jogo é detectada ao iniciar. Há um JSON por versão do Minecraft em `launcher/versions/`.
+- Versões: 1.6.1, 1.6.2, 1.6.4, 1.7.2 a 1.7.10, 1.8 a 1.8.9, 1.9.4, 1.10.2, 1.11.2, 1.12.2, 1.13.2, 1.14 a 1.21.11, 26.1 a 26.3.
+- **Java 21** até a 1.21.11 e **Java 25** na 26.x.
+- Fora da 1.7.10: só mods Fabric. A Fabric API (ou Legacy Fabric API) vai na pasta `mods/`. Ainda não há Forge, botão Mods, download do Modrinth nem tela de crash do Nyx.
+- Forge 1.13+ não é suportado. Forge 1.8.9 e 1.12.2 ainda não foi implementado.
+- Testado em Linux: cada versão listada abriu até o menu com um mod de teste (entrypoint e mixin). Entrada em mundo testada na 1.21.1. Não testado em celular.
+- 26.4 e 26.4.1 ficaram de fora: não abrem no ambiente de teste, com ou sem o Nyx.
 
 ## Novidades da 0.0.15
 
@@ -232,7 +242,7 @@ O JSON do FCL baixa `nyx-loader` de `maven/dev/nyx/nyx-loader/<versão>/` (via `
 
 ## Instalador e formato aberto
 
-Abra `installer/NyxInstaller-0.0.15.exe` (Windows) ou o `.jar` (qualquer sistema com Java 8 ou mais novo) e escolha a versão do Minecraft, a versão do Nyx e o launcher:
+Abra `installer/NyxInstaller-0.0.16.exe` (Windows) ou o `.jar` (qualquer sistema com Java 8 ou mais novo) e escolha a versão do Minecraft, a versão do Nyx e o launcher:
 
 | Launcher | O que é criado |
 | --- | --- |
@@ -252,4 +262,4 @@ No celular, instale `installer/NyxInstaller-0.0.15.apk` (Android 8 ou mais novo)
 
 Só aparecem na lista os launchers instalados. O código fica em `nyx-installer-android/` (`gradle assembleRelease`; a assinatura vem de `signing.properties`, que não fica no repositório).
 
-A lista de versões vem de `launcher/index.json` da branch `v*` mais nova. Pelo terminal: `java -jar NyxInstaller-0.0.15.jar --help`. O formato lido por launchers está em `launcher/README.md`.
+A lista de versões vem de `launcher/index.json` da branch `v*` mais nova. Pelo terminal: `java -jar NyxInstaller-0.0.16.jar --help`. O formato lido por launchers está em `launcher/README.md`.

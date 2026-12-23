@@ -9,8 +9,9 @@ import net.fabricmc.loader.api.MappingResolver;
 public final class MappingResolverImpl implements MappingResolver {
 
     private static final String OFFICIAL = "official";
-    private static final String RUNTIME = "intermediary";
+    private static final String INTERMEDIARY = "intermediary";
 
+    private final String runtime = dev.nyx.loader.launch.NyxLaunch.isUnobfuscated() ? OFFICIAL : INTERMEDIARY;
     private final TinyMappings mappings;
     private final dev.nyx.loader.launch.RuntimeNames names;
 
@@ -21,17 +22,20 @@ public final class MappingResolverImpl implements MappingResolver {
 
     @Override
     public Collection<String> getNamespaces() {
-        return names.isIdentity() ? Collections.unmodifiableList(Arrays.asList(OFFICIAL, RUNTIME))
-                : Collections.unmodifiableList(Arrays.asList(OFFICIAL, RUNTIME, "srg"));
+        if (runtime.equals(OFFICIAL)) {
+            return Collections.singletonList(OFFICIAL);
+        }
+        return names.isIdentity() ? Collections.unmodifiableList(Arrays.asList(OFFICIAL, runtime))
+                : Collections.unmodifiableList(Arrays.asList(OFFICIAL, runtime, "srg"));
     }
 
     @Override
     public String getCurrentRuntimeNamespace() {
-        return names.namespace();
+        return names.isIdentity() ? runtime : names.namespace();
     }
 
     private void check(String namespace) {
-        if (!OFFICIAL.equals(namespace) && !RUNTIME.equals(namespace) && !names.namespace().equals(namespace)) {
+        if (!OFFICIAL.equals(namespace) && !runtime.equals(namespace) && !names.namespace().equals(namespace)) {
             throw new IllegalArgumentException("Unknown namespace " + namespace);
         }
     }
@@ -41,7 +45,7 @@ public final class MappingResolverImpl implements MappingResolver {
         if (OFFICIAL.equals(namespace)) {
             return mappings.mapClass(internal);
         }
-        if (RUNTIME.equals(namespace)) {
+        if (runtime.equals(namespace)) {
             return internal;
         }
         return names.unmap(internal);
@@ -51,7 +55,7 @@ public final class MappingResolverImpl implements MappingResolver {
         if (OFFICIAL.equals(targetNamespace)) {
             return mappings.unmapClass(internal);
         }
-        if (RUNTIME.equals(targetNamespace)) {
+        if (runtime.equals(targetNamespace)) {
             return internal;
         }
         return names.map(internal);
@@ -77,7 +81,7 @@ public final class MappingResolverImpl implements MappingResolver {
         if (OFFICIAL.equals(namespace)) {
             String mapped = mappings.fieldName(owner.replace('.', '/'), name);
             intermediary = mapped == null ? name : mapped;
-        } else if (!RUNTIME.equals(namespace)) {
+        } else if (!runtime.equals(namespace)) {
             return name;
         }
         return names.field(intermediary);
@@ -90,7 +94,7 @@ public final class MappingResolverImpl implements MappingResolver {
         if (OFFICIAL.equals(namespace)) {
             String mapped = mappings.methodName(owner.replace('.', '/'), name, descriptor);
             intermediary = mapped == null ? name : mapped;
-        } else if (!RUNTIME.equals(namespace)) {
+        } else if (!runtime.equals(namespace)) {
             return name;
         }
         return names.method(intermediary);

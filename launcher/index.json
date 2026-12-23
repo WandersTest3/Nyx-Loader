@@ -1,46 +1,491 @@
 {
   "versions": [
     {
+      "game": "1.6.1",
+      "version": "0.0.16",
+      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/patches/1.6.1/0.0.16.json",
+      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/1.6.1/0.0.16-fabric.json"
+    },
+    {
+      "game": "1.6.2",
+      "version": "0.0.16",
+      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/patches/1.6.2/0.0.16.json",
+      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/1.6.2/0.0.16-fabric.json"
+    },
+    {
+      "game": "1.6.4",
+      "version": "0.0.16",
+      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/patches/1.6.4/0.0.16.json",
+      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/1.6.4/0.0.16-fabric.json"
+    },
+    {
+      "game": "1.7.2",
+      "version": "0.0.16",
+      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/patches/1.7.2/0.0.16.json",
+      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/1.7.2/0.0.16-fabric.json"
+    },
+    {
+      "game": "1.7.3",
+      "version": "0.0.16",
+      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/patches/1.7.3/0.0.16.json",
+      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/1.7.3/0.0.16-fabric.json"
+    },
+    {
+      "game": "1.7.4",
+      "version": "0.0.16",
+      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/patches/1.7.4/0.0.16.json",
+      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/1.7.4/0.0.16-fabric.json"
+    },
+    {
+      "game": "1.7.5",
+      "version": "0.0.16",
+      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/patches/1.7.5/0.0.16.json",
+      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/1.7.5/0.0.16-fabric.json"
+    },
+    {
+      "game": "1.7.6",
+      "version": "0.0.16",
+      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/patches/1.7.6/0.0.16.json",
+      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/1.7.6/0.0.16-fabric.json"
+    },
+    {
+      "game": "1.7.7",
+      "version": "0.0.16",
+      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/patches/1.7.7/0.0.16.json",
+      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/1.7.7/0.0.16-fabric.json"
+    },
+    {
+      "game": "1.7.8",
+      "version": "0.0.16",
+      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/patches/1.7.8/0.0.16.json",
+      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/1.7.8/0.0.16-fabric.json"
+    },
+    {
+      "game": "1.7.9",
+      "version": "0.0.16",
+      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/patches/1.7.9/0.0.16.json",
+      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/1.7.9/0.0.16-fabric.json"
+    },
+    {
       "game": "1.7.10",
       "version": "0.0.10",
-      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.15/launcher/patches/1.7.10/0.0.10.json",
-      "full": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.15/launcher/versions/1.7.10/0.0.10.json",
-      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.15/launcher/versions/1.7.10/0.0.10-fabric.json"
+      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/patches/1.7.10/0.0.10.json",
+      "full": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/1.7.10/0.0.10.json",
+      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/1.7.10/0.0.10-fabric.json"
     },
     {
       "game": "1.7.10",
       "version": "0.0.11",
-      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.15/launcher/patches/1.7.10/0.0.11.json",
-      "full": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.15/launcher/versions/1.7.10/0.0.11.json",
-      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.15/launcher/versions/1.7.10/0.0.11-fabric.json"
+      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/patches/1.7.10/0.0.11.json",
+      "full": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/1.7.10/0.0.11.json",
+      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/1.7.10/0.0.11-fabric.json"
     },
     {
       "game": "1.7.10",
       "version": "0.0.12",
-      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.15/launcher/patches/1.7.10/0.0.12.json",
-      "full": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.15/launcher/versions/1.7.10/0.0.12.json",
-      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.15/launcher/versions/1.7.10/0.0.12-fabric.json"
+      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/patches/1.7.10/0.0.12.json",
+      "full": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/1.7.10/0.0.12.json",
+      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/1.7.10/0.0.12-fabric.json"
     },
     {
       "game": "1.7.10",
       "version": "0.0.13",
-      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.15/launcher/patches/1.7.10/0.0.13.json",
-      "full": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.15/launcher/versions/1.7.10/0.0.13.json",
-      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.15/launcher/versions/1.7.10/0.0.13-fabric.json"
+      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/patches/1.7.10/0.0.13.json",
+      "full": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/1.7.10/0.0.13.json",
+      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/1.7.10/0.0.13-fabric.json"
     },
     {
       "game": "1.7.10",
       "version": "0.0.14",
-      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.15/launcher/patches/1.7.10/0.0.14.json",
-      "full": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.15/launcher/versions/1.7.10/0.0.14.json",
-      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.15/launcher/versions/1.7.10/0.0.14-fabric.json"
+      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/patches/1.7.10/0.0.14.json",
+      "full": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/1.7.10/0.0.14.json",
+      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/1.7.10/0.0.14-fabric.json"
     },
     {
       "game": "1.7.10",
       "version": "0.0.15",
-      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.15/launcher/patches/1.7.10/0.0.15.json",
-      "full": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.15/launcher/versions/1.7.10/0.0.15.json",
-      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.15/launcher/versions/1.7.10/0.0.15-fabric.json"
+      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/patches/1.7.10/0.0.15.json",
+      "full": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/1.7.10/0.0.15.json",
+      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/1.7.10/0.0.15-fabric.json"
+    },
+    {
+      "game": "1.7.10",
+      "version": "0.0.16",
+      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/patches/1.7.10/0.0.16.json",
+      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/1.7.10/0.0.16-fabric.json",
+      "full": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/1.7.10/0.0.16.json"
+    },
+    {
+      "game": "1.8",
+      "version": "0.0.16",
+      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/patches/1.8/0.0.16.json",
+      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/1.8/0.0.16-fabric.json"
+    },
+    {
+      "game": "1.8.1",
+      "version": "0.0.16",
+      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/patches/1.8.1/0.0.16.json",
+      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/1.8.1/0.0.16-fabric.json"
+    },
+    {
+      "game": "1.8.2",
+      "version": "0.0.16",
+      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/patches/1.8.2/0.0.16.json",
+      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/1.8.2/0.0.16-fabric.json"
+    },
+    {
+      "game": "1.8.3",
+      "version": "0.0.16",
+      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/patches/1.8.3/0.0.16.json",
+      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/1.8.3/0.0.16-fabric.json"
+    },
+    {
+      "game": "1.8.4",
+      "version": "0.0.16",
+      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/patches/1.8.4/0.0.16.json",
+      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/1.8.4/0.0.16-fabric.json"
+    },
+    {
+      "game": "1.8.5",
+      "version": "0.0.16",
+      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/patches/1.8.5/0.0.16.json",
+      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/1.8.5/0.0.16-fabric.json"
+    },
+    {
+      "game": "1.8.6",
+      "version": "0.0.16",
+      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/patches/1.8.6/0.0.16.json",
+      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/1.8.6/0.0.16-fabric.json"
+    },
+    {
+      "game": "1.8.7",
+      "version": "0.0.16",
+      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/patches/1.8.7/0.0.16.json",
+      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/1.8.7/0.0.16-fabric.json"
+    },
+    {
+      "game": "1.8.8",
+      "version": "0.0.16",
+      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/patches/1.8.8/0.0.16.json",
+      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/1.8.8/0.0.16-fabric.json"
+    },
+    {
+      "game": "1.8.9",
+      "version": "0.0.16",
+      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/patches/1.8.9/0.0.16.json",
+      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/1.8.9/0.0.16-fabric.json"
+    },
+    {
+      "game": "1.9.4",
+      "version": "0.0.16",
+      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/patches/1.9.4/0.0.16.json",
+      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/1.9.4/0.0.16-fabric.json"
+    },
+    {
+      "game": "1.10.2",
+      "version": "0.0.16",
+      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/patches/1.10.2/0.0.16.json",
+      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/1.10.2/0.0.16-fabric.json"
+    },
+    {
+      "game": "1.11.2",
+      "version": "0.0.16",
+      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/patches/1.11.2/0.0.16.json",
+      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/1.11.2/0.0.16-fabric.json"
+    },
+    {
+      "game": "1.12.2",
+      "version": "0.0.16",
+      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/patches/1.12.2/0.0.16.json",
+      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/1.12.2/0.0.16-fabric.json"
+    },
+    {
+      "game": "1.13.2",
+      "version": "0.0.16",
+      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/patches/1.13.2/0.0.16.json",
+      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/1.13.2/0.0.16-fabric.json"
+    },
+    {
+      "game": "1.14",
+      "version": "0.0.16",
+      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/patches/1.14/0.0.16.json",
+      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/1.14/0.0.16-fabric.json"
+    },
+    {
+      "game": "1.14.1",
+      "version": "0.0.16",
+      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/patches/1.14.1/0.0.16.json",
+      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/1.14.1/0.0.16-fabric.json"
+    },
+    {
+      "game": "1.14.2",
+      "version": "0.0.16",
+      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/patches/1.14.2/0.0.16.json",
+      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/1.14.2/0.0.16-fabric.json"
+    },
+    {
+      "game": "1.14.3",
+      "version": "0.0.16",
+      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/patches/1.14.3/0.0.16.json",
+      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/1.14.3/0.0.16-fabric.json"
+    },
+    {
+      "game": "1.15",
+      "version": "0.0.16",
+      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/patches/1.15/0.0.16.json",
+      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/1.15/0.0.16-fabric.json"
+    },
+    {
+      "game": "1.15.1",
+      "version": "0.0.16",
+      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/patches/1.15.1/0.0.16.json",
+      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/1.15.1/0.0.16-fabric.json"
+    },
+    {
+      "game": "1.15.2",
+      "version": "0.0.16",
+      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/patches/1.15.2/0.0.16.json",
+      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/1.15.2/0.0.16-fabric.json"
+    },
+    {
+      "game": "1.16",
+      "version": "0.0.16",
+      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/patches/1.16/0.0.16.json",
+      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/1.16/0.0.16-fabric.json"
+    },
+    {
+      "game": "1.16.1",
+      "version": "0.0.16",
+      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/patches/1.16.1/0.0.16.json",
+      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/1.16.1/0.0.16-fabric.json"
+    },
+    {
+      "game": "1.16.2",
+      "version": "0.0.16",
+      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/patches/1.16.2/0.0.16.json",
+      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/1.16.2/0.0.16-fabric.json"
+    },
+    {
+      "game": "1.16.3",
+      "version": "0.0.16",
+      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/patches/1.16.3/0.0.16.json",
+      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/1.16.3/0.0.16-fabric.json"
+    },
+    {
+      "game": "1.16.4",
+      "version": "0.0.16",
+      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/patches/1.16.4/0.0.16.json",
+      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/1.16.4/0.0.16-fabric.json"
+    },
+    {
+      "game": "1.16.5",
+      "version": "0.0.16",
+      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/patches/1.16.5/0.0.16.json",
+      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/1.16.5/0.0.16-fabric.json"
+    },
+    {
+      "game": "1.17",
+      "version": "0.0.16",
+      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/patches/1.17/0.0.16.json",
+      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/1.17/0.0.16-fabric.json"
+    },
+    {
+      "game": "1.17.1",
+      "version": "0.0.16",
+      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/patches/1.17.1/0.0.16.json",
+      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/1.17.1/0.0.16-fabric.json"
+    },
+    {
+      "game": "1.18",
+      "version": "0.0.16",
+      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/patches/1.18/0.0.16.json",
+      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/1.18/0.0.16-fabric.json"
+    },
+    {
+      "game": "1.18.1",
+      "version": "0.0.16",
+      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/patches/1.18.1/0.0.16.json",
+      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/1.18.1/0.0.16-fabric.json"
+    },
+    {
+      "game": "1.18.2",
+      "version": "0.0.16",
+      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/patches/1.18.2/0.0.16.json",
+      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/1.18.2/0.0.16-fabric.json"
+    },
+    {
+      "game": "1.19",
+      "version": "0.0.16",
+      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/patches/1.19/0.0.16.json",
+      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/1.19/0.0.16-fabric.json"
+    },
+    {
+      "game": "1.19.1",
+      "version": "0.0.16",
+      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/patches/1.19.1/0.0.16.json",
+      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/1.19.1/0.0.16-fabric.json"
+    },
+    {
+      "game": "1.19.2",
+      "version": "0.0.16",
+      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/patches/1.19.2/0.0.16.json",
+      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/1.19.2/0.0.16-fabric.json"
+    },
+    {
+      "game": "1.19.3",
+      "version": "0.0.16",
+      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/patches/1.19.3/0.0.16.json",
+      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/1.19.3/0.0.16-fabric.json"
+    },
+    {
+      "game": "1.19.4",
+      "version": "0.0.16",
+      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/patches/1.19.4/0.0.16.json",
+      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/1.19.4/0.0.16-fabric.json"
+    },
+    {
+      "game": "1.20",
+      "version": "0.0.16",
+      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/patches/1.20/0.0.16.json",
+      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/1.20/0.0.16-fabric.json"
+    },
+    {
+      "game": "1.20.1",
+      "version": "0.0.16",
+      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/patches/1.20.1/0.0.16.json",
+      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/1.20.1/0.0.16-fabric.json"
+    },
+    {
+      "game": "1.20.2",
+      "version": "0.0.16",
+      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/patches/1.20.2/0.0.16.json",
+      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/1.20.2/0.0.16-fabric.json"
+    },
+    {
+      "game": "1.20.3",
+      "version": "0.0.16",
+      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/patches/1.20.3/0.0.16.json",
+      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/1.20.3/0.0.16-fabric.json"
+    },
+    {
+      "game": "1.20.4",
+      "version": "0.0.16",
+      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/patches/1.20.4/0.0.16.json",
+      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/1.20.4/0.0.16-fabric.json"
+    },
+    {
+      "game": "1.20.5",
+      "version": "0.0.16",
+      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/patches/1.20.5/0.0.16.json",
+      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/1.20.5/0.0.16-fabric.json"
+    },
+    {
+      "game": "1.20.6",
+      "version": "0.0.16",
+      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/patches/1.20.6/0.0.16.json",
+      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/1.20.6/0.0.16-fabric.json"
+    },
+    {
+      "game": "1.21",
+      "version": "0.0.16",
+      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/patches/1.21/0.0.16.json",
+      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/1.21/0.0.16-fabric.json"
+    },
+    {
+      "game": "1.21.1",
+      "version": "0.0.16",
+      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/patches/1.21.1/0.0.16.json",
+      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/1.21.1/0.0.16-fabric.json"
+    },
+    {
+      "game": "1.21.2",
+      "version": "0.0.16",
+      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/patches/1.21.2/0.0.16.json",
+      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/1.21.2/0.0.16-fabric.json"
+    },
+    {
+      "game": "1.21.3",
+      "version": "0.0.16",
+      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/patches/1.21.3/0.0.16.json",
+      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/1.21.3/0.0.16-fabric.json"
+    },
+    {
+      "game": "1.21.4",
+      "version": "0.0.16",
+      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/patches/1.21.4/0.0.16.json",
+      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/1.21.4/0.0.16-fabric.json"
+    },
+    {
+      "game": "1.21.5",
+      "version": "0.0.16",
+      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/patches/1.21.5/0.0.16.json",
+      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/1.21.5/0.0.16-fabric.json"
+    },
+    {
+      "game": "1.21.6",
+      "version": "0.0.16",
+      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/patches/1.21.6/0.0.16.json",
+      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/1.21.6/0.0.16-fabric.json"
+    },
+    {
+      "game": "1.21.7",
+      "version": "0.0.16",
+      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/patches/1.21.7/0.0.16.json",
+      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/1.21.7/0.0.16-fabric.json"
+    },
+    {
+      "game": "1.21.8",
+      "version": "0.0.16",
+      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/patches/1.21.8/0.0.16.json",
+      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/1.21.8/0.0.16-fabric.json"
+    },
+    {
+      "game": "1.21.9",
+      "version": "0.0.16",
+      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/patches/1.21.9/0.0.16.json",
+      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/1.21.9/0.0.16-fabric.json"
+    },
+    {
+      "game": "1.21.10",
+      "version": "0.0.16",
+      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/patches/1.21.10/0.0.16.json",
+      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/1.21.10/0.0.16-fabric.json"
+    },
+    {
+      "game": "1.21.11",
+      "version": "0.0.16",
+      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/patches/1.21.11/0.0.16.json",
+      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/1.21.11/0.0.16-fabric.json"
+    },
+    {
+      "game": "26.1",
+      "version": "0.0.16",
+      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/patches/26.1/0.0.16.json",
+      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/26.1/0.0.16-fabric.json"
+    },
+    {
+      "game": "26.1.1",
+      "version": "0.0.16",
+      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/patches/26.1.1/0.0.16.json",
+      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/26.1.1/0.0.16-fabric.json"
+    },
+    {
+      "game": "26.1.2",
+      "version": "0.0.16",
+      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/patches/26.1.2/0.0.16.json",
+      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/26.1.2/0.0.16-fabric.json"
+    },
+    {
+      "game": "26.2",
+      "version": "0.0.16",
+      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/patches/26.2/0.0.16.json",
+      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/26.2/0.0.16-fabric.json"
+    },
+    {
+      "game": "26.3",
+      "version": "0.0.16",
+      "url": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/patches/26.3/0.0.16.json",
+      "fullFabric": "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/v0.0.16/launcher/versions/26.3/0.0.16-fabric.json"
     }
   ]
 }

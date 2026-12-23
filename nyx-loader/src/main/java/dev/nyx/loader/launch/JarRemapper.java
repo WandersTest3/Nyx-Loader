@@ -23,8 +23,11 @@ import java.util.zip.ZipOutputStream;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassVisitor;
 import org.objectweb.asm.ClassWriter;
+import org.objectweb.asm.Handle;
 import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.Type;
 import org.objectweb.asm.commons.ClassRemapper;
+import org.objectweb.asm.commons.MethodRemapper;
 import org.objectweb.asm.commons.Remapper;
 
 public final class JarRemapper {
@@ -103,7 +106,13 @@ public final class JarRemapper {
             for (Map.Entry<String, byte[]> entry : classes.entrySet()) {
                 ClassReader reader = new ClassReader(entry.getValue());
                 ClassWriter writer = new ClassWriter(0);
-                ClassVisitor visitor = new ClassRemapper(writer, remapper);
+                ClassVisitor visitor = new ClassRemapper(writer, remapper) {
+                    @Override
+                    protected org.objectweb.asm.MethodVisitor createMethodRemapper(
+                            org.objectweb.asm.MethodVisitor methodVisitor) {
+                        return new LambdaRemapper(methodVisitor, remapper);
+                    }
+                };
                 reader.accept(visitor, 0);
                 String name = remapper.map(entry.getKey()) + ".class";
                 if (written.add(name)) {
@@ -121,6 +130,23 @@ public final class JarRemapper {
             }
         }
         Files.move(temp, output, StandardCopyOption.REPLACE_EXISTING);
+    }
+
+    private static final class LambdaRemapper extends MethodRemapper {
+
+        LambdaRemapper(org.objectweb.asm.MethodVisitor visitor, Remapper remapper) {
+            super(Opcodes.ASM9, visitor, remapper);
+        }
+
+        @Override
+        public void visitInvokeDynamicInsn(String name, String descriptor, Handle bootstrap, Object... arguments) {
+            if (bootstrap.getOwner().equals("java/lang/invoke/LambdaMetafactory") && arguments.length > 0
+                    && arguments[0] instanceof Type) {
+                name = remapper.mapMethodName(Type.getReturnType(descriptor).getInternalName(), name,
+                        ((Type) arguments[0]).getDescriptor());
+            }
+            super.visitInvokeDynamicInsn(name, descriptor, bootstrap, arguments);
+        }
     }
 
     private boolean isPrivate(String owner, String member) {

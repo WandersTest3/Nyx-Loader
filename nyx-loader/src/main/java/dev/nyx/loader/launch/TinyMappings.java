@@ -18,6 +18,10 @@ public final class TinyMappings {
     private TinyMappings() {
     }
 
+    public static TinyMappings empty() {
+        return new TinyMappings();
+    }
+
     public static TinyMappings read(Reader source) throws IOException {
         TinyMappings mappings = new TinyMappings();
         BufferedReader reader = new BufferedReader(source);

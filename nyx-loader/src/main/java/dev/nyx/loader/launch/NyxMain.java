@@ -46,7 +46,7 @@ public final class NyxMain {
     private static final String MAPPINGS = "mappings/mappings.tiny";
     private static final String REALMS = "com/mojang/realmsclient/RealmsMainScreen.class";
     private static final String MIXINEXTRAS = "META-INF/jars/mixinextras-fabric-0.5.5.jar";
-    private static final int REMAP_REVISION = 1;
+    private static final int REMAP_REVISION = 2;
     private static final String[] FORGE_INCOMPATIBLE_MODULES = {
         "legacy-fabric-registry-sync-api-v1", "legacy-fabric-registry-sync-api-v2", "legacy-fabric-biome-api-v1",
         "legacy-fabric-block-api-v1", "legacy-fabric-block-entity-api-v1", "legacy-fabric-command-api-v1",
@@ -65,6 +65,7 @@ public final class NyxMain {
     };
     private static final String FML_TWEAKER = "cpw.mods.fml.common.launcher.FMLTweaker";
     private static final String SRG_DATA = "deobfuscation_data-1.7.10.lzma";
+    private static final String UNOBFUSCATED_CLIENT = "net/minecraft/client/Minecraft.class";
 
     private NyxMain() {
     }
@@ -104,6 +105,10 @@ public final class NyxMain {
         NyxRuntime.setGameDirectory(gameDir);
         boolean forge = ClassLoader.getSystemResource(FML_TWEAKER.replace('.', '/') + ".class") != null
                 && !Boolean.getBoolean("nyx.disableForge");
+        if (forge && !GameVersion.hasNativeAdapter()) {
+            NyxRuntime.log("Forge for Minecraft " + Nyx.MINECRAFT_VERSION + " is not supported yet: loading Fabric only");
+            forge = false;
+        }
         NyxRuntime.log("Nyx Loader " + Nyx.VERSION + " for Minecraft " + Nyx.MINECRAFT_VERSION + " on Java "
                 + System.getProperty("java.version") + (forge ? " (Forge + Fabric)" : " (Fabric)"));
         Path cache = gameDir.toPath().resolve(".nyx");
@@ -114,13 +119,21 @@ public final class NyxMain {
             throw new IllegalStateException("Minecraft jar not found on the classpath");
         }
         TinyMappings mappings;
-        String mappingsHash;
-        try (InputStream input = open(System.getProperty("nyx.mappings"), MAPPINGS)) {
-            byte[] bytes = input.readAllBytes();
-            mappingsHash = sha1(bytes);
-            try (Reader reader = new InputStreamReader(new java.io.ByteArrayInputStream(bytes),
-                    StandardCharsets.UTF_8)) {
-                mappings = TinyMappings.read(reader);
+        String mappingsHash = null;
+        if (System.getProperty("nyx.mappings") == null && ClassLoader.getSystemResource(MAPPINGS) == null) {
+            if (!hasEntry(gameJar, UNOBFUSCATED_CLIENT)) {
+                throw new IOException("Intermediary mappings (" + MAPPINGS + ") not found on the classpath");
+            }
+            mappings = TinyMappings.empty();
+            NyxLaunch.setUnobfuscated(true);
+        } else {
+            try (InputStream input = open(System.getProperty("nyx.mappings"), MAPPINGS)) {
+                byte[] bytes = input.readAllBytes();
+                mappingsHash = sha1(bytes);
+                try (Reader reader = new InputStreamReader(new java.io.ByteArrayInputStream(bytes),
+                        StandardCharsets.UTF_8)) {
+                    mappings = TinyMappings.read(reader);
+                }
             }
         }
         NyxLaunch.setMappings(mappings);
@@ -133,15 +146,18 @@ public final class NyxMain {
 
     private static void launchFabric(String[] args, Path cache, Path gameJar, TinyMappings mappings,
             String mappingsHash) throws Throwable {
-        Path remapped = cache.resolve("remapped").resolve("minecraft-" + Nyx.MINECRAFT_VERSION + "-intermediary-"
-                + sha1(Files.readAllBytes(gameJar)).substring(0, 10) + "-" + mappingsHash.substring(0, 8) + "-r"
-                + REMAP_REVISION + ".jar");
-        if (!Files.isRegularFile(remapped)) {
-            Files.createDirectories(remapped.getParent());
-            long start = System.currentTimeMillis();
-            NyxRuntime.log("Remapping " + gameJar.getFileName() + " to intermediary (first launch only)...");
-            new JarRemapper(mappings).remap(gameJar, remapped);
-            NyxRuntime.log("Remapped in " + (System.currentTimeMillis() - start) + " ms");
+        Path remapped = gameJar;
+        if (mappingsHash != null) {
+            remapped = cache.resolve("remapped").resolve("minecraft-" + Nyx.MINECRAFT_VERSION + "-intermediary-"
+                    + sha1(Files.readAllBytes(gameJar)).substring(0, 10) + "-" + mappingsHash.substring(0, 8) + "-r"
+                    + REMAP_REVISION + ".jar");
+            if (!Files.isRegularFile(remapped)) {
+                Files.createDirectories(remapped.getParent());
+                long start = System.currentTimeMillis();
+                NyxRuntime.log("Remapping " + gameJar.getFileName() + " to intermediary (first launch only)...");
+                new JarRemapper(mappings).remap(gameJar, remapped);
+                NyxRuntime.log("Remapped in " + (System.currentTimeMillis() - start) + " ms");
+            }
         }
         NyxClassLoader loader = new NyxClassLoader(NyxMain.class.getClassLoader());
         loader.addURL(remapped.toUri().toURL());
@@ -154,6 +170,9 @@ public final class NyxMain {
         Thread.currentThread().setContextClassLoader(loader);
 
         NyxFabricLoader fabricLoader = loadMods(args, cache, remapped, loader, mappings);
+        if (!GameVersion.hasNativeAdapter()) {
+            addGameLibraries(loader, gameJar);
+        }
         startMixinAndPreLaunch(fabricLoader);
 
         ClassCache.activate(NyxRuntime.getGameDirectory(), "fabric", new ArrayList<>());
@@ -320,15 +339,17 @@ public final class NyxMain {
                 "Wanders_Test3", "https://github.com/WandersTest3/Nyx-Loader",
                 "https://github.com/WandersTest3/Nyx-Loader/issues", "Mod Test3 License V1.0", "assets/nyx/icon.png"),
                 self);
-        resolver.addBuiltin(FabricModMetadata.builtin("legacy-fabric-api", "Legacy Fabric API (Nyx)", LEGACY_FABRIC_API_VERSION,
-                "Legacy Fabric API implemented natively by Nyx", "Wanders_Test3", "https://github.com/WandersTest3/Nyx-Loader",
-                "https://github.com/WandersTest3/Nyx-Loader/issues", "Mod Test3 License V1.0", "assets/nyx/icon.png",
-                NATIVE_LEGACY_FABRIC_MODULES), self);
-        for (String osl : new String[] {"osl-entrypoints", "osl-resource-loader"}) {
-            resolver.addBuiltin(FabricModMetadata.builtin(osl, "OSL " + osl.substring(4) + " (Nyx)", "0.4.0",
-                    "Ornithe Standard Libraries module implemented natively by Nyx", "Wanders_Test3",
-                    "https://github.com/WandersTest3/Nyx-Loader", "https://github.com/WandersTest3/Nyx-Loader/issues",
-                    "Mod Test3 License V1.0", "assets/nyx/icon.png"), self);
+        if (GameVersion.hasNativeAdapter()) {
+            resolver.addBuiltin(FabricModMetadata.builtin("legacy-fabric-api", "Legacy Fabric API (Nyx)", LEGACY_FABRIC_API_VERSION,
+                    "Legacy Fabric API implemented natively by Nyx", "Wanders_Test3", "https://github.com/WandersTest3/Nyx-Loader",
+                    "https://github.com/WandersTest3/Nyx-Loader/issues", "Mod Test3 License V1.0", "assets/nyx/icon.png",
+                    NATIVE_LEGACY_FABRIC_MODULES), self);
+            for (String osl : new String[] {"osl-entrypoints", "osl-resource-loader"}) {
+                resolver.addBuiltin(FabricModMetadata.builtin(osl, "OSL " + osl.substring(4) + " (Nyx)", "0.4.0",
+                        "Ornithe Standard Libraries module implemented natively by Nyx", "Wanders_Test3",
+                        "https://github.com/WandersTest3/Nyx-Loader", "https://github.com/WandersTest3/Nyx-Loader/issues",
+                        "Mod Test3 License V1.0", "assets/nyx/icon.png"), self);
+            }
         }
         if (NyxLaunch.isForge()) {
             List<String> forbidden = new ArrayList<>();
@@ -477,6 +498,26 @@ public final class NyxMain {
             try (Reader reader = new InputStreamReader(zip.getInputStream(entry), StandardCharsets.UTF_8)) {
                 NyxLaunch.accessWidener().read(reader, mod.getMetadata().getId() + "/" + path, NyxLaunch.names());
             }
+        }
+    }
+
+    private static void addGameLibraries(NyxClassLoader loader, Path gameJar) throws IOException, URISyntaxException {
+        Path self = codeSource();
+        for (String entry : System.getProperty("java.class.path").split(File.pathSeparator)) {
+            if (entry.isEmpty()) {
+                continue;
+            }
+            Path path = Paths.get(entry);
+            if (!Files.exists(path) || Files.isSameFile(path, gameJar) || Files.isSameFile(path, self)) {
+                continue;
+            }
+            loader.addURL(path.toUri().toURL());
+        }
+    }
+
+    private static boolean hasEntry(Path jar, String name) throws IOException {
+        try (ZipFile zip = new ZipFile(jar.toFile())) {
+            return zip.getEntry(name) != null;
         }
     }
 

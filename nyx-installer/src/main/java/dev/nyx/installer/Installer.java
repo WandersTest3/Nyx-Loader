@@ -173,7 +173,7 @@ final class Installer {
         component.put("libraries", nyx.get("libraries"));
 
         List<Object> components = new ArrayList<Object>();
-        Map<String, Object> lwjgl = pair("uid", "org.lwjgl", "version", suggested(base));
+        Map<String, Object> lwjgl = lwjgl(base);
         lwjgl.put("dependencyOnly", Boolean.TRUE);
         components.add(lwjgl);
         Map<String, Object> minecraft = pair("uid", "net.minecraft", "version", request.entry.game);
@@ -202,17 +202,19 @@ final class Installer {
         return new Result(name, mods, file);
     }
 
-    private static Object suggested(Map<String, Object> base) {
+    private static Map<String, Object> lwjgl(Map<String, Object> base) {
         Object requires = base.get("requires");
         if (requires != null) {
             for (Object raw : Json.array(requires)) {
                 Map<String, Object> item = Json.object(raw);
-                if ("org.lwjgl".equals(item.get("uid"))) {
-                    return item.get("equals") != null ? item.get("equals") : item.get("suggests");
+                Object uid = item.get("uid");
+                if ("org.lwjgl".equals(uid) || "org.lwjgl3".equals(uid)) {
+                    return pair("uid", uid, "version",
+                            item.get("equals") != null ? item.get("equals") : item.get("suggests"));
                 }
             }
         }
-        return "2.9.4-nightly-20150209";
+        return pair("uid", "org.lwjgl", "version", "2.9.4-nightly-20150209");
     }
 
     private static Map<String, Object> pair(String firstKey, Object first, String secondKey, Object second) {

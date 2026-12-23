@@ -43,7 +43,7 @@ final class Text {
         put("done_official", "Nyx instalado. Feche e abra o Minecraft Launcher e escolha o perfil", "Nyx installed. Close and reopen the Minecraft Launcher and pick the profile");
         put("done_instance", "Nyx instalado. Feche e abra o launcher e inicie a inst\u00e2ncia", "Nyx installed. Close and reopen the launcher and start the instance");
         put("done_version", "Nyx instalado. Atualize a lista do launcher, escolha Java 21 e inicie a vers\u00e3o", "Nyx installed. Refresh the launcher list, choose Java 21 and start the version");
-        put("done_json", "Arquivo salvo. Copie para versions/Nyx-1.7.10 no celular:", "File saved. Copy it to versions/Nyx-1.7.10 on the phone:");
+        put("done_json", "Arquivo salvo. Copie para versions/Nyx-<Minecraft> no celular:", "File saved. Copy it to versions/Nyx-<Minecraft> on the phone:");
         put("error_index", "N\u00e3o foi poss\u00edvel carregar as vers\u00f5es. Verifique a internet.", "Could not load the versions. Check your internet connection.");
         put("error_install", "A instala\u00e7\u00e3o falhou:", "Installation failed:");
         put("error_variant", "Esta vers\u00e3o n\u00e3o tem essa op\u00e7\u00e3o.", "This version does not have that option.");

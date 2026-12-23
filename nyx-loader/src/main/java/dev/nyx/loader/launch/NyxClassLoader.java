@@ -23,7 +23,7 @@ public final class NyxClassLoader extends URLClassLoader implements GameLoader {
     };
 
     private static final String[] GAME_SIDE_FROM_PARENT = {
-        "dev.nyx.mc171.", "net.legacyfabric."
+        "dev.nyx.mc171.", "net.legacyfabric.", "org.spongepowered.asm.synthetic."
     };
 
     static {
@@ -88,7 +88,7 @@ public final class NyxClassLoader extends URLClassLoader implements GameLoader {
     URL findOwnClass(String name) {
         String path = name.replace('.', '/') + ".class";
         URL url = findResource(path);
-        if (url == null && isGameSideFromParent(name)) {
+        if (url == null && GameVersion.hasNativeAdapter() && isGameSideFromParent(name)) {
             url = parent.getResource(path);
         }
         return url;
@@ -117,7 +117,8 @@ public final class NyxClassLoader extends URLClassLoader implements GameLoader {
                     URL url = findOwnClass(name);
                     if (url != null) {
                         type = define(name, url);
-                    } else if (name.startsWith("net.minecraft.") || name.contains("$Anonymous$")) {
+                    } else if (name.startsWith("net.minecraft.") || name.startsWith("org.spongepowered.asm.synthetic.")
+                            || name.contains("$Anonymous$")) {
                         type = defineGenerated(name);
                     }
                 }

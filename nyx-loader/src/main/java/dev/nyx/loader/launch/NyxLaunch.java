@@ -19,6 +19,7 @@ public final class NyxLaunch {
     private static volatile IMixinTransformer mixinTransformer;
     private static volatile boolean mixinReady;
     private static boolean forge;
+    private static boolean unobfuscated;
 
     private NyxLaunch() {
     }
@@ -49,6 +50,14 @@ public final class NyxLaunch {
 
     static void setNames(RuntimeNames value) {
         names = value;
+    }
+
+    public static boolean isUnobfuscated() {
+        return unobfuscated;
+    }
+
+    static void setUnobfuscated(boolean value) {
+        unobfuscated = value;
     }
 
     public static boolean isForge() {
@@ -104,7 +113,8 @@ public final class NyxLaunch {
     public static byte[] postTransform(String name, byte[] bytes, boolean withMixin) {
         if (bytes == null) {
             IMixinTransformer generator = mixinTransformer;
-            if (withMixin && mixinReady && generator != null && !name.startsWith("org.spongepowered.")
+            if (withMixin && mixinReady && generator != null
+                    && (!name.startsWith("org.spongepowered.") || name.startsWith("org.spongepowered.asm.synthetic."))
                     && !name.startsWith("com.llamalad7.mixinextras.")) {
                 ClassCache.taint();
                 return generator.transformClassBytes(name, name, null);

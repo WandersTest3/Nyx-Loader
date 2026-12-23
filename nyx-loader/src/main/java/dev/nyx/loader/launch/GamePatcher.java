@@ -62,6 +62,12 @@ final class GamePatcher {
             return null;
         }
         try {
+            if (!GameVersion.hasNativeAdapter()) {
+                if (name.equals(BRAND)) {
+                    return patchBrand(bytes);
+                }
+                return EntryPatch.isMinecraft(name) ? EntryPatch.patch(bytes) : bytes;
+            }
             RuntimeNames names = NyxLaunch.names();
             if (name.equals(names.map(MINECRAFT))) {
                 return patchMinecraft(bytes);
