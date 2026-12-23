@@ -9,6 +9,9 @@
     <string name="latest">%1$s (mais recente)</string>
     <string name="forge">Incluir Forge (mods Forge e Fabric)</string>
     <string name="forge_install">Incluir Forge %1$s (instale o Forge antes)</string>
+    <string name="forge_auto">Incluir Forge %1$s (mods Forge e Fabric)</string>
+    <string name="forge_only">Incluir Forge %1$s (só mods Forge)</string>
+    <string name="forge_first">O Forge %1$s é preparado na primeira abertura. Deixe a internet ligada e aguarde.</string>
     <string name="forge_note">Requer o Forge %1$s já instalado neste launcher. Abra-o uma vez antes de usar o Nyx.</string>
     <string name="install">Instalar</string>
     <string name="installing">Instalando…</string>

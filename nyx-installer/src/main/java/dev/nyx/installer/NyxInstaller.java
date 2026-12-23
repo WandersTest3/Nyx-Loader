@@ -74,7 +74,7 @@ public final class NyxInstaller {
         }
         Path folder = options.containsKey("dir") ? Paths.get(options.get("dir")) : request.launcher.defaultFolder();
         request.folder = folder.toAbsolutePath();
-        request.forge = request.entry.forgeVersion == null ? !options.containsKey("no-forge")
+        request.forge = request.entry.forgeVersion == null || request.entry.forgeFabric ? !options.containsKey("no-forge")
                 : options.containsKey("forge");
         request.separate = !options.containsKey("shared");
         request.libraries = options.containsKey("libraries");
@@ -82,7 +82,8 @@ public final class NyxInstaller {
                 + "%] " + message));
         System.out.println("Installed " + result.name + " (Nyx " + request.entry.version + "): " + result.file);
         if (request.forge && request.entry.forgeVersion != null) {
-            System.out.println(String.format(Text.get("forge_note"), request.entry.forgeVersion));
+            System.out.println(String.format(Text.get(request.entry.forgeAuto ? "forge_first" : "forge_note"),
+                    request.entry.forgeVersion));
         }
         if (result.mods != null) {
             System.out.println("Mods: " + result.mods);

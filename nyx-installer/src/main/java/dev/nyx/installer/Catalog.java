@@ -10,7 +10,7 @@ final class Catalog {
     private static final String RAW = "https://raw.githubusercontent.com/WandersTest3/Nyx-Loader/";
     private static final String BRANCHES = "https://api.github.com/repos/WandersTest3/Nyx-Loader/branches?per_page=100";
     private static final String INDEX = "/launcher/index.json";
-    private static final String BUILT_WITH = "v0.0.17";
+    private static final String BUILT_WITH = "v0.0.18";
 
     private Catalog() {
     }
@@ -21,13 +21,18 @@ final class Catalog {
         final String forge;
         final String fabric;
         final String forgeVersion;
+        final boolean forgeAuto;
+        final boolean forgeFabric;
 
-        Entry(String game, String version, String forge, String fabric, String forgeVersion) {
+        Entry(String game, String version, String forge, String fabric, String forgeVersion, boolean forgeAuto,
+                boolean forgeFabric) {
             this.game = game;
             this.version = version;
             this.forge = forge;
             this.fabric = fabric;
             this.forgeVersion = forgeVersion;
+            this.forgeAuto = forgeAuto;
+            this.forgeFabric = forgeFabric;
         }
     }
 
@@ -87,7 +92,8 @@ final class Catalog {
                 }
                 if (forge != null || fabric != null) {
                     result.add(new Entry(string(item.get("game")), string(item.get("version")), forge, fabric,
-                            forgeVersion));
+                            forgeVersion, Boolean.TRUE.equals(item.get("forgeAuto")),
+                            Boolean.TRUE.equals(item.get("forgeFabric"))));
                 }
             }
         } catch (RuntimeException error) {

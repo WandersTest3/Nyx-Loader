@@ -20,6 +20,9 @@ final class Text {
         put("browse", "Procurar", "Browse");
         put("forge", "Incluir Forge (mods Forge e Fabric)", "Include Forge (Forge and Fabric mods)");
         put("forge_install", "Incluir Forge %s (instale o Forge antes)", "Include Forge %s (install Forge first)");
+        put("forge_auto", "Incluir Forge %s (mods Forge e Fabric)", "Include Forge %s (Forge and Fabric mods)");
+        put("forge_only", "Incluir Forge %s (s\u00f3 mods Forge)", "Include Forge %s (Forge mods only)");
+        put("forge_first", "O Forge %s \u00e9 preparado na primeira abertura, com internet.", "Forge %s is prepared on the first launch, with internet.");
         put("forge_note", "Requer o Forge %s j\u00e1 instalado neste launcher.", "Requires Forge %s already installed in this launcher.");
         put("error_forge_instances", "Forge 1.13+ com o Nyx ainda n\u00e3o funciona em Prism/MultiMC.", "Forge 1.13+ with Nyx does not work on Prism/MultiMC yet.");
         put("separate", "Usar pasta separada para mods e mundos", "Use a separate folder for mods and worlds");

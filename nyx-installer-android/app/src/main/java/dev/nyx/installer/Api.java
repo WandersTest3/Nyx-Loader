@@ -17,6 +17,8 @@ public final class Api {
         public final String forge;
         public final String fabric;
         public final String forgeVersion;
+        public final boolean forgeAuto;
+        public final boolean forgeFabric;
 
         Version(Catalog.Entry entry) {
             game = entry.game;
@@ -24,6 +26,8 @@ public final class Api {
             forge = entry.forge;
             fabric = entry.fabric;
             forgeVersion = entry.forgeVersion;
+            forgeAuto = entry.forgeAuto;
+            forgeFabric = entry.forgeFabric;
         }
     }
 

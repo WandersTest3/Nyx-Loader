@@ -385,9 +385,11 @@ final class InstallerWindow {
         forge.setEnabled(both && !loading);
         if (entry != null && entry != shown) {
             shown = entry;
-            forge.setSelected(entry.forge != null && (entry.forgeVersion == null || entry.fabric == null));
+            forge.setSelected(entry.forge != null
+                    && (entry.forgeVersion == null || entry.fabric == null || entry.forgeFabric));
             forge.setText(entry.forgeVersion == null ? Text.get("forge")
-                    : String.format(Text.get("forge_install"), entry.forgeVersion));
+                    : String.format(Text.get(!entry.forgeAuto ? "forge_install"
+                            : entry.forgeFabric ? "forge_auto" : "forge_only"), entry.forgeVersion));
         }
         separate.setVisible(launcher() == Launcher.OFFICIAL);
         open.setVisible(false);
@@ -520,7 +522,8 @@ final class InstallerWindow {
         String key = request.launcher == Launcher.JSON ? "done_json" : request.launcher == Launcher.OFFICIAL
                 ? "done_official" : request.launcher.instances() ? "done_instance" : "done_version";
         String note = request.forge && request.entry.forgeVersion != null
-                ? " " + String.format(Text.get("forge_note"), request.entry.forgeVersion) : "";
+                ? " " + String.format(Text.get(request.entry.forgeAuto ? "forge_first" : "forge_note"),
+                        request.entry.forgeVersion) : "";
         message(Text.get(key) + " " + (request.launcher == Launcher.JSON ? result.file : result.name) + "." + note,
                 GOOD);
         openTarget = result.mods != null ? result.mods : result.file.getParent();

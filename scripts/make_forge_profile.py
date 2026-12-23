@@ -15,21 +15,24 @@ def forge_version_json(game, forge):
     full = f"{game}-{forge}"
     data = P.fetch(f"{FORGE}{full}/forge-{full}-installer.jar")
     with zipfile.ZipFile(io.BytesIO(data)) as installer:
-        return json.loads(installer.read("version.json"))
+        return json.loads(installer.read("version.json")), hashlib.sha1(data).hexdigest()
 
 def profile(game, forge, nyx_version, jar, manifest):
     entry = next(v for v in manifest["versions"] if v["id"] == game)
     vanilla = json.loads(P.fetch(entry["url"]))
-    patch = forge_version_json(game, forge)
+    patch, installer_sha1 = forge_version_json(game, forge)
     path = f"maven/dev/nyx/nyx-forge/{nyx_version}/nyx-forge-{nyx_version}.jar"
     nyx = P.artifact(f"dev.nyx:nyx-forge:{nyx_version}", None,
                      f"https://raw.githubusercontent.com/{P.NYX}/v{nyx_version}/{path}", jar)
-    libraries, seen = [nyx], set()
+    libraries, seen, generated = [nyx], set(), []
     for library in patch["libraries"] + vanilla["libraries"]:
         key = (coordinate(library), json.dumps(library.get("rules")), "natives" in library)
         if key not in seen:
             seen.add(key)
-            libraries.append(library)
+            if library.get("downloads", {}).get("artifact", {}).get("url") == "":
+                generated.append(library["name"])
+            else:
+                libraries.append(library)
     data = copy.deepcopy(vanilla)
     data["libraries"] = libraries
     data["id"] = f"Nyx-{game}-forge"
@@ -46,6 +49,11 @@ def profile(game, forge, nyx_version, jar, manifest):
     jvm.append("-Dnyx.forge.main=" + patch["mainClass"])
     jvm.append("-Dnyx.forge.game=" + game)
     jvm.append("-Dnyx.forge.version=" + forge)
+    full = f"{game}-{forge}"
+    client = vanilla["downloads"]["client"]
+    jvm.append(f"-Dnyx.forge.installer={FORGE}{full}/forge-{full}-installer.jar;{installer_sha1}")
+    jvm.append(f"-Dnyx.forge.client={client['url']};{client['sha1']}")
+    jvm.append("-Dnyx.forge.classpath=" + ",".join(generated))
     if patch["mainClass"] == "cpw.mods.bootstraplauncher.BootstrapLauncher":
         jvm.append("--add-exports=cpw.mods.bootstraplauncher/cpw.mods.bootstraplauncher=ALL-UNNAMED")
     if game in FABRIC_MODS:

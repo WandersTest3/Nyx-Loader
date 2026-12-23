@@ -5,7 +5,7 @@ import java.io.File;
 
 public final class Nyx {
 
-    public static final String VERSION = "0.0.17";
+    public static final String VERSION = "0.0.18";
     public static final String MINECRAFT_VERSION = dev.nyx.loader.launch.GameVersion.id();
 
     private Nyx() {

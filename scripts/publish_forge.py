@@ -24,7 +24,8 @@ def main():
         data = F.profile(game, forge, nyx, jar, manifest)
         with open(os.path.join(ROOT, "launcher", path), "w") as handle:
             json.dump(data, handle, indent=2)
-        entries[(game, nyx)].update({"forgeInstall": RAW.format(ver=nyx, path=path), "forgeVersion": forge})
+        entries[(game, nyx)].update({"forgeInstall": RAW.format(ver=nyx, path=path), "forgeVersion": forge,
+                                "forgeAuto": True, "forgeFabric": game in F.FABRIC_MODS})
         print("forge", game, forge, flush=True)
     with open(os.path.join(ROOT, "launcher/index.json"), "w") as handle:
         json.dump(index, handle, indent=2)

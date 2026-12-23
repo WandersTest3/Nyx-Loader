@@ -264,7 +264,8 @@ public final class MainActivity extends Activity {
         if (chosen != null) {
             forge.setChecked(includeForge(chosen));
             forge.setText(chosen.forgeVersion == null ? getString(R.string.forge)
-                    : getString(R.string.forge_install, chosen.forgeVersion));
+                    : getString(!chosen.forgeAuto ? R.string.forge_install
+                            : chosen.forgeFabric ? R.string.forge_auto : R.string.forge_only, chosen.forgeVersion));
         }
         forge.setEnabled(both && !busy);
         boolean enabled = !busy;
@@ -283,13 +284,13 @@ public final class MainActivity extends Activity {
 
     private boolean includeForge(Api.Version option) {
         return option.forge != null && (option.fabric == null
-                || preferences.getBoolean(forgeKey(option), option.forgeVersion == null));
+                || preferences.getBoolean(forgeKey(option), option.forgeVersion == null || option.forgeFabric));
     }
 
     private String forgeNote() {
         Api.Version chosen = selected();
         return chosen == null || chosen.forgeVersion == null || !includeForge(chosen) ? ""
-                : "\n" + getString(R.string.forge_note, chosen.forgeVersion);
+                : "\n" + getString(chosen.forgeAuto ? R.string.forge_first : R.string.forge_note, chosen.forgeVersion);
     }
 
     private void message(String value, int color) {

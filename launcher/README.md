@@ -22,7 +22,7 @@ A launcher merges it over the game version (and Forge, when present) using `prio
 
 ## Forge 1.13+
 
-`forgeInstall` is a complete version file for a Forge build that must already be installed (`forgeVersion`), because Forge's processed client jars are produced by its own installer. The launcher must substitute `${library_directory}`, `${classpath_separator}` and `${version_name}` in the JVM arguments, as it does for Forge itself. Java: 8 up to 1.16.5, 17 for 1.17 to 1.20.4, 21 for 1.20.6 to 1.21.11, 25 for 26.x.
+`forgeInstall` is a complete version file for the Forge build in `forgeVersion`. With `forgeAuto` (0.0.18+) nothing has to be installed first: on the first launch Nyx downloads the official Forge installer, runs its client processors inside the game's JVM and then starts Forge. `forgeFabric` marks builds that also load Fabric mods. Without `forgeAuto`, the Forge build must already be installed. The launcher must substitute `${library_directory}`, `${classpath_separator}` and `${version_name}` in the JVM arguments, as it does for Forge itself. Java: 8 up to 1.16.5, 17 for 1.17 to 1.20.4, 21 for 1.20.6 to 1.21.11, 25 for 26.x.
 
 ## Installer
 

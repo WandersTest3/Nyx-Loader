@@ -25,8 +25,10 @@ public final class ForgeMain {
         System.out.println("[Nyx] Nyx Loader " + version() + " for Minecraft " + game + " on Java "
                 + System.getProperty("java.version") + " (Forge " + forge + ")");
         File gameDir = new File(option(args, "--gameDir", "."));
+        ClassLoader loader = ForgeSetup.run(game, forge);
         prepare(gameDir, game);
-        Method main = Class.forName(target, true, ClassLoader.getSystemClassLoader())
+        Thread.currentThread().setContextClassLoader(loader);
+        Method main = Class.forName(target, true, loader)
                 .getMethod("main", String[].class);
         try {
             main.invoke(null, (Object) args);
@@ -88,7 +90,7 @@ public final class ForgeMain {
 
     private static String version() {
         String version = ForgeMain.class.getPackage().getImplementationVersion();
-        return version == null ? "0.0.17" : version;
+        return version == null ? "0.0.18" : version;
     }
 
     static String option(String[] args, String name, String fallback) {

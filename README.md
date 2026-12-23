@@ -4,7 +4,7 @@
 
 Mod loader client-side para Minecraft Java Edition. Em desenvolvimento.
 
-**Versão atual: 0.0.17**: um único loader para várias versões do Minecraft, da **1.6.1** à **26.3**. Há mods Forge na **1.7.10** e da **1.13.2** à **26.3**; mods **Fabric** em todas as versões listadas sem Forge.
+**Versão atual: 0.0.18**: um único loader para várias versões do Minecraft, da **1.6.1** à **26.3**. Há mods Forge na **1.7.10** e da **1.13.2** à **26.3**; mods **Fabric** em todas as versões listadas sem Forge.
 
 ## Como funciona
 
@@ -32,10 +32,16 @@ Desde a 0.0.10, quando o Forge 1.7.10 (10.13.4.1614) está nas bibliotecas, o Ny
 - O ModMenu lista mods Forge (tag verde), Fabric (laranja) e Nyx (azul).
 - Na primeira execução com Forge, o Nyx cria `config/splash.properties` com `enabled=false`, porque a tela de splash do Forge costuma travar em launchers Android.
 
+## Novidades da 0.0.18
+
+- **Forge 1.13+ sem instalação prévia**: na primeira abertura o Nyx baixa o instalador oficial do Forge e gera os arquivos dentro do próprio jogo. Precisa de internet e demora mais só nessa vez.
+- Se a geração for interrompida, ela recomeça na próxima abertura.
+- Testado em Linux, partindo de uma pasta sem Forge. Não testado em celular.
+
 ## Novidades da 0.0.17
 
 - **Forge 1.13+**: o Nyx abre o Forge original (ModLauncher, BootstrapLauncher e ForgeBootstrap). JSON em `launcher/versions/<Minecraft>/0.0.17-forge.json`.
-- Antes de usar, instale no launcher a **mesma versão do Forge** (campo `forgeVersion` em `launcher/index.json`) e abra uma vez.
+- Só na 0.0.17: instale antes no launcher a mesma versão do Forge. A 0.0.18 não precisa.
 - Versões: 1.13.2, 1.14.2 a 1.14.4, 1.15 a 1.15.2, 1.16.1 a 1.16.3, 1.16.5, 1.17.1, 1.18 a 1.18.2, 1.19 a 1.19.4, 1.20 a 1.20.4, 1.20.6, 1.21, 1.21.1, 1.21.3 a 1.21.11, 26.1 a 26.3.
 - **Java** com Forge: 8 até a 1.16.5, 17 da 1.17 à 1.20.4, 21 da 1.20.6 à 1.21.11, 25 na 26.x.
 - **Forge + Fabric juntos** na 1.21.1, 1.21.3 a 1.21.11 e 26.1 a 26.3: o Nyx converte os mods Fabric de `mods/` em `mods/nyx-fabric.jar` antes de o Forge carregar. Nas outras versões com Forge, não coloque mods Fabric na pasta.
